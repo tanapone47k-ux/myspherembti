@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#202d35" />
+  <title>MySphere — Kaen Nakhon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="game">
+    <div id="loading">
+      <div class="loading-mark">m</div>
+      <p>กำลังเปิดพื้นที่เล็ก ๆ ของเรา...</p>
+    </div>
+
+    <section class="hud" aria-live="polite">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div><strong>MySphere</strong><small>KAEN NAKHON · 01</small></div>
+      </div>
+      <div class="weather"><span class="rain-icon">☂</span><span>ฝนตกเบา ๆ</span><i></i><span>07:18</span></div>
+    </section>
+
+    <section class="hint">
+      <span class="key">W A S D</span> เดิน
+      <span class="hint-gap"></span>
+      <span class="key">เมาส์</span> มองรอบตัว
+      <span class="hint-gap"></span>
+      <span class="key">E</span> สำรวจ
+    </section>
+
+    <div id="crosshair"></div>
+    <div id="prompt" class="prompt hidden"><span class="key">E</span><span id="prompt-text">สำรวจ</span></div>
+
+    <aside id="story-card" class="story-card hidden">
+      <button id="close-card" aria-label="ปิด">×</button>
+      <div class="eyebrow">A QUIET MOMENT</div>
+      <h1 id="card-title">เช้าวันฝนพรำ</h1>
+      <p id="card-copy">บางครั้งเราไม่จำเป็นต้องรีบไปไหน แค่อยู่ตรงนี้สักพักก็ได้</p>
+      <div class="card-actions">
+        <button id="card-ok">อยู่ตรงนี้สักพัก</button>
+      </div>
+    </aside>
+
+    <div class="bottom-note">คุณไม่จำเป็นต้องทำอะไรเลยก็ได้ · Just be here.</div>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
