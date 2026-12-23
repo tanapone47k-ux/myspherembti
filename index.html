@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MySphere — หนึ่งวันในกรุงเทพฯ (ซอย 4.5)</title>
+  <title>MySphere — เช้าวันหนึ่งที่กรุงเทพฯ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -40,11 +40,11 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 690px;
+      min-height: 680px;
     }
     .topbar {
       padding: 12px 16px;
-      background: rgba(0,0,0,0.25);
+      background: rgba(0,0,0,0.22);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -80,7 +80,7 @@
     .preview-box {
       background: linear-gradient(180deg, #4b3a30 0%, #2a211c 100%);
       border-radius: 18px;
-      height: 165px;
+      height: 170px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -88,7 +88,7 @@
       position: relative;
       border: 1px solid rgba(255,255,255,0.08);
     }
-    .avatar-svg { width: 92px; height: 108px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
+    .avatar-svg { width: 96px; height: 112px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
     .pet-float {
       position: absolute;
       right: 24px;
@@ -161,7 +161,7 @@
 
     /* Scene Stage */
     .scene-stage {
-      height: 215px;
+      height: 210px;
       border-radius: 18px;
       position: relative;
       overflow: hidden;
@@ -170,58 +170,37 @@
       justify-content: space-between;
       align-items: flex-end;
       padding: 16px;
-      transition: background 0.6s ease;
     }
     .scene-condo { background: linear-gradient(180deg, #6d597a 0%, #b56576 45%, #3d2c2e 45%, #2a1e1f 100%); }
     .scene-hall { background: linear-gradient(180deg, #3c4654 0%, #2d343e 55%, #1f232a 55%, #181b20 100%); }
     .scene-street { background: linear-gradient(180deg, #f4a261 0%, #e9c46a 42%, #555b6e 42%, #3a3f4b 100%); }
-    .scene-transit { background: linear-gradient(180deg, #457b9d 0%, #a8dadc 46%, #2b3a4a 46%, #1c2630 100%); }
-    .scene-rain { background: linear-gradient(180deg, #2b2d42 0%, #4a4e69 48%, #22223b 48%, #161625 100%); }
-    .scene-night { background: linear-gradient(180deg, #0d1321 0%, #1d2d44 50%, #1b1924 50%, #0f0d14 100%); }
-    .scene-home { background: linear-gradient(180deg, #4a3525 0%, #6f4e37 45%, #33241c 45%, #1f1611 100%); }
 
     .sun-beam {
       position: absolute; top: -20px; left: 20px; width: 120px; height: 220px;
-      background: linear-gradient(180deg, rgba(255,235,175,0.25), rgba(255,235,175,0));
+      background: linear-gradient(180deg, rgba(255,235,175,0.28), rgba(255,235,175,0));
       transform: skewX(-22deg); pointer-events: none;
     }
-    .rain-layer {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      background-image: repeating-linear-gradient(
-        105deg,
-        transparent 0px,
-        transparent 14px,
-        rgba(200,225,255,0.28) 15px,
-        rgba(200,225,255,0.05) 16px
-      );
-      transition: opacity 0.4s ease;
-    }
-    .scene-rain .rain-layer { opacity: 1; }
-
     .stage-prop {
       font-size: 46px;
       z-index: 2;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
-      transition: transform 0.3s ease;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
     }
     .stage-label {
       position: absolute;
       top: 12px; left: 14px;
-      background: rgba(0,0,0,0.48);
+      background: rgba(0,0,0,0.45);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       color: var(--accent-2);
-      z-index: 3;
     }
 
     .prompt-text {
       text-align: center;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 600;
       margin: 6px 0 2px;
       color: var(--text);
-      line-height: 1.4;
     }
     .choices-grid {
       display: grid;
@@ -232,7 +211,7 @@
       background: var(--card-soft);
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 16px;
-      padding: 15px 10px;
+      padding: 16px 10px;
       color: var(--text);
       font-family: inherit;
       cursor: pointer;
@@ -244,7 +223,7 @@
     }
     .choice-card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .choice-card:active { transform: scale(0.97); }
-    .choice-icon { font-size: 30px; }
+    .choice-icon { font-size: 32px; }
     .choice-title { font-size: 14px; font-weight: 500; text-align: center; }
 
     .feedback-toast {
@@ -255,11 +234,10 @@
       border-radius: 12px;
       font-size: 13px;
       text-align: center;
-      min-height: 44px;
+      min-height: 40px;
       display: flex;
       align-items: center;
       justify-content: center;
-      line-height: 1.45;
     }
 
     /* Summary */
@@ -268,8 +246,8 @@
       border-radius: 16px;
       padding: 14px;
       border: 1px solid rgba(244,162,97,0.2);
-      font-size: 13.5px;
-      line-height: 1.65;
+      font-size: 14px;
+      line-height: 1.6;
     }
     pre {
       background: #120e0c;
@@ -278,7 +256,7 @@
       border-radius: 12px;
       font-size: 11px;
       overflow-x: auto;
-      max-height: 170px;
+      max-height: 190px;
       margin: 0;
       border: 1px solid rgba(255,255,255,0.08);
     }
@@ -309,18 +287,24 @@
     <div class="screen active" id="screen-create">
       <div>
         <h2>สร้างตัวละครของคุณ</h2>
-        <p class="subtitle">หนึ่งวันธรรมดาในกรุงเทพฯ ที่อาจมีเรื่องไม่ธรรมดาซ่อนอยู่...</p>
+        <p class="subtitle">เช้าวันใหม่กำลังจะเริ่มขึ้นในคอนโดใจกลางเมือง...</p>
       </div>
 
       <div class="preview-box">
         <svg class="avatar-svg" viewBox="0 0 100 120" id="avatarSvg">
+          <!-- Body / Shirt -->
           <rect id="svgShirt" x="26" y="68" width="48" height="44" rx="14" fill="#457b9d" />
+          <!-- Head -->
           <circle cx="50" cy="44" r="24" fill="#f6d5b8" />
+          <!-- Hair -->
           <path id="svgHair" d="M24 44 C24 18, 76 18, 76 44 C70 30, 30 30, 24 44 Z" fill="#2b211c" />
+          <!-- Eyes -->
           <circle cx="42" cy="46" r="3" fill="#2b211c" />
           <circle cx="58" cy="46" r="3" fill="#2b211c" />
+          <!-- Blush -->
           <circle cx="35" cy="52" r="3" fill="#f4a261" opacity="0.45" />
           <circle cx="65" cy="52" r="3" fill="#f4a261" opacity="0.45" />
+          <!-- Smile -->
           <path d="M44 54 Q50 60 56 54" stroke="#7f5539" stroke-width="2.2" fill="none" stroke-linecap="round" />
         </svg>
         <div class="pet-float" id="previewPet">🐈</div>
@@ -370,7 +354,6 @@
       <div class="scene-stage scene-condo" id="sceneStage">
         <div class="stage-label" id="sceneLabel">ห้องคอนโด</div>
         <div class="sun-beam"></div>
-        <div class="rain-layer"></div>
         <div class="stage-prop" id="propLeft">🚪</div>
         <div class="stage-prop" id="propRight">☂️</div>
       </div>
@@ -382,8 +365,8 @@
 
     <!-- SCREEN 3: SUMMARY & JSON LOG -->
     <div class="screen" id="screen-summary">
-      <h2 id="endingTitle">กลับถึงห้องแล้ว 🌙</h2>
-      <p class="subtitle">ครบ 1 วันเต็มแล้ว! นี่คือบันทึกพฤติกรรมทั้งหมดของคุณ พร้อมส่งให้ MySphere API วิเคราะห์ MBTI แบบเงียบๆ ในเฟส 3:</p>
+      <h2>จบช่วงเช้าแล้ว! (เฟส 1)</h2>
+      <p class="subtitle">นี่คือร่องรอยการตัดสินใจเล็กๆ ของคุณ ก่อนส่งให้ MySphere AI วิเคราะห์ MBTI แบบเงียบๆ ตอนจบวัน:</p>
 
       <div class="summary-card" id="summaryText"></div>
       <pre id="jsonOutput"></pre>
@@ -409,17 +392,14 @@
       gaveUpElevator: false,
       greetedGuard: false,
       dogAction: null,
-      transit: null,
-      transitDetail: null,
-      gaveTip: false,
-      rainAction: null,
-      ghostOutcome: null,
       karma: 0,
       logs: []
     };
 
     let stepStartTime = Date.now();
+    let currentStepId = '';
 
+    // Init Swatches
     function renderSwatches(id, colors, current, onPick) {
       const wrap = document.getElementById(id);
       wrap.innerHTML = '';
@@ -466,7 +446,7 @@
       document.getElementById('timeBadge').textContent = state.time;
       const items = [];
       if (state.hasUmbrella) items.push('☂️');
-      if (state.dogAction === 'buy_now' || state.dogAction === 'bought_evening') items.push('🍢');
+      if (state.dogAction === 'buy_now') items.push('🍢');
       document.getElementById('itemBadge').textContent = items.length ? items.join(' ') : '🎒 ว่าง';
     }
 
@@ -506,7 +486,10 @@
           { icon: '🛗', text: 'รอลิฟต์', value: 'elevator', trait: 'Te/Efficient', toast: 'ประตูลิฟต์เปิดออกพอดี!' },
           { icon: '🪜', text: 'เดินลงบันได', value: 'stairs', trait: 'Se/Fi', toast: 'เงียบสงบดี ได้ยืดเส้นยืดสายแต่เช้า' }
         ],
-        onSelect: (v) => { state.usedElevator = (v === 'elevator'); return v === 'elevator' ? 'elevator_full' : 'guard'; }
+        onSelect: (v) => {
+          state.usedElevator = (v === 'elevator');
+          return v === 'elevator' ? 'elevator_full' : 'guard';
+        }
       },
       elevator_full: {
         sceneClass: 'scene-hall', label: 'ในลิฟต์ (ชั้น 5)', left: '🛗', right: '😰', time: '07:22',
@@ -541,105 +524,14 @@
         onSelect: (v) => {
           state.dogAction = v;
           if (v === 'buy_now') state.karma += 3;
-          return 'transit';
-        }
-      },
-      // === PHASE 2 ===
-      transit: {
-        sceneClass: 'scene-transit', label: 'ปากซอยใหญ่', left: '🚌', right: '🚕', time: '07:45',
-        prompt: 'จะเดินทางไปต่อยังไงดี?',
-        choices: [
-          { icon: '🚌', text: 'ขึ้นรถเมล์', value: 'bus', trait: 'Si/Practical', toast: 'รถเมล์จอดเทียบป้ายพอดี' },
-          { icon: '🚕', text: 'เรียกแท็กซี่', value: 'taxi', trait: 'Te/Comfort', toast: 'แท็กซี่สีชมพูจอดรับทันที' }
-        ],
-        onSelect: (v) => {
-          state.transit = v;
-          return v === 'bus' ? 'bus_seat' : 'taxi_chat';
-        }
-      },
-      bus_seat: {
-        sceneClass: 'scene-transit', label: 'บนรถเมล์', left: '🪟', right: '🎧', time: '07:55',
-        prompt: 'มีที่นั่งว่าง... เลือกนั่งตรงไหน?',
-        choices: [
-          { icon: '🪟', text: 'ริมหน้าต่าง เหม่อมองฟ้า', value: 'window', trait: 'IN/Reflective', toast: 'ลมเช้าพัดผ่านหน้า คุณได้คิดอะไรเพลินๆ' },
-          { icon: '🚪', text: 'ใกล้ประตู ลงสะดวก', value: 'door', trait: 'Te/Se/Ready', toast: 'นั่งตรงนี้มองทางชัด ถึงป้ายปุ๊บลงได้ทันที' }
-        ],
-        onSelect: (v) => { state.transitDetail = v; return 'evening_rain'; }
-      },
-      taxi_chat: {
-        sceneClass: 'scene-transit', label: 'ในรถแท็กซี่', left: '🚕', right: '💬', time: '07:55',
-        prompt: 'ลุงคนขับชวนคุยเรื่องรถติด...',
-        choices: [
-          { icon: '💬', text: 'คุยเพลิน + ให้ทิปนิดหน่อย', value: 'chat_tip', trait: 'E/Fe/Warm', toast: 'ลุงหัวเราะอารมณ์ดี "ขอให้วันนี้โชคดีนะลูก!"' },
-          { icon: '🙂', text: 'ยิ้มตอบเบาๆ แล้วเงียบ', value: 'quiet', trait: 'I/Fi/Calm', toast: 'คุณพักสายตาเงียบๆ จนถึงที่หมาย' }
-        ],
-        onSelect: (v) => {
-          state.transitDetail = v;
-          if (v === 'chat_tip') { state.gaveTip = true; state.karma += 1; }
-          return 'evening_rain';
-        }
-      },
-      evening_rain: () => ({
-        sceneClass: 'scene-rain',
-        label: 'ตัดชึบ! • ตอนเย็นหน้าปากซอย',
-        left: '🌧️',
-        right: state.hasUmbrella ? '☂️' : '😰',
-        time: '18:15',
-        prompt: state.hasUmbrella
-          ? 'ฝนตกลงมาพอดี! โชคดีที่คุณพกร่มมา...'
-          : 'ฝนตกลงมาหนักมาก! แต่คุณไม่ได้พกร่มมา...',
-        choices: state.hasUmbrella
-          ? [
-              { icon: '🤝', text: 'แบ่งร่มให้คนยืนข้างๆ', value: 'share', trait: 'Fe/Altruism', toast: 'เขาขอบคุณยิ้มเขินๆ ทั้งคู่เดินเคียงกันเข้าซอย' },
-              { icon: '☔', text: 'เดินกางร่มคนเดียวชิลๆ', value: 'solo', trait: 'I/Calm', toast: 'เสียงฝนกระทบผ้าร่มทำให้รู้สึกสงบแปลกๆ' }
-            ]
-          : [
-              { icon: '🏃', text: 'วิ่งฝ่าฝนเข้าซอยเลย!', value: 'run', trait: 'Se/P/Bold', toast: 'เปียกมะลอกมะแลกแต่สนุกดี!' },
-              { icon: '⏳', text: 'ยืนหลบฝนรอซาก่อน', value: 'wait', trait: 'Si/Ni/Patient', toast: 'กลิ่นดินตอนฝนตกทำให้ใจเย็นลงเยอะเลย' }
-            ],
-        onSelect: (v) => {
-          state.rainAction = v;
-          if (v === 'share') state.karma += 2;
-          return 'ghost_alley';
-        }
-      }),
-      ghost_alley: () => ({
-        sceneClass: 'scene-night',
-        label: 'ซอย 4.5 • ไฟถนนกระพริบ',
-        left: state.dogAction === 'buy_now' ? '🐕‍🦺' : '👻',
-        right: '🏮',
-        time: '18:45',
-        prompt: state.dogAction === 'buy_now'
-          ? 'มีเงาผีลอยตามหลังมา... ทันใดนั้น!'
-          : state.dogAction === 'later'
-            ? 'มีเงาแปลกๆ ข้างหลัง แถมเจอน้องหมาตัวเดิม!'
-            : 'เดินคนเดียวในซอยมืด... รู้สึกเหมือนมีเงาตาม!',
-        choices: state.dogAction === 'buy_now'
-          ? [
-              { icon: '🐕', text: 'ลูบหัวน้องหมาที่เห่าไล่ผี!', value: 'dog_saved', trait: 'Karma/Bond', toast: 'น้องหมาวิ่งมาเห่าไล่งับเงาผีจนหายวับไปเลย!' },
-              { icon: '🍢', text: 'สัญญาว่าจะซื้อมาฝากอีก', value: 'dog_promise', trait: 'Fe/Future', toast: 'น้องหมาเดินมาส่งถึงหน้าประตูคอนโดอย่างภูมิใจ' }
-            ]
-          : state.dogAction === 'later'
-            ? [
-                { icon: '🍢', text: 'แวะซื้อปิ้งไก่ให้ตามสัญญา', value: 'bought_evening', trait: 'Si/Ni/Promise', toast: 'น้องหมากินเสร็จแล้วเดินมาส่งคุณ เงาผีหายไปทันที!' },
-                { icon: '🏃', text: 'รีบเดินหนีเข้าคอนโด', value: 'ran_away', trait: 'Avoidant/Alert', toast: 'คุณรีบก้าวไวๆ เข้าคอนโดอย่างโล่งอก' }
-              ]
-            : [
-                { icon: '🙏', text: 'ยกมือไหว้เบาๆ แล้วเดินต่อ', value: 'pray', trait: 'Si/Respect', toast: 'เงาผีค่อยๆ จางหายไปในความมืดอย่างสุภาพ' },
-                { icon: '👀', text: 'หันไปมองตรงๆ ให้หายสงสัย', value: 'look', trait: 'Ti/Se/Brave', toast: 'พอมองชัดๆ ก็เป็นแค่เงาผ้าใบกับลมพัด... หรือเปล่านะ?' }
-              ],
-        onSelect: (v) => {
-          state.ghostOutcome = v;
-          if (v === 'bought_evening') { state.dogAction = 'bought_evening'; state.karma += 2; }
-          if (v === 'dog_saved') state.karma += 2;
           return 'END';
         }
-      })
+      }
     };
 
     function renderStep(stepId) {
-      const rawStep = steps[stepId];
-      const step = typeof rawStep === 'function' ? rawStep() : rawStep;
+      currentStepId = stepId;
+      const step = steps[stepId];
       state.time = step.time || state.time;
       updateBadges();
 
@@ -671,9 +563,9 @@
           const next = step.onSelect(ch.value);
           updateBadges();
           if (next === 'END') {
-            setTimeout(showSummary, 700);
+            setTimeout(showSummary, 650);
           } else {
-            setTimeout(() => renderStep(next), 600);
+            setTimeout(() => renderStep(next), 550);
           }
         };
         grid.appendChild(btn);
@@ -682,26 +574,20 @@
 
     function showSummary() {
       showScreen('screen-summary');
-      document.getElementById('endingTitle').textContent =
-        `กลับถึงห้องแล้ว! ${state.profile.petEmoji} รอต้อนรับอยู่`;
-
-      const ghostMsg =
-        state.ghostOutcome === 'dog_saved' || state.ghostOutcome === 'dog_promise'
-          ? 'น้องหมาหน้าคอนโดวิ่งมาเห่าไล่ผีช่วยไว้ได้ทัน! 🐕✨'
-          : state.ghostOutcome === 'bought_evening'
-            ? 'ทำตามสัญญาซื้อปิ้งไก่ให้น้องหมา น้องเลยเดินมาส่งอย่างปลอดภัย'
-            : state.ghostOutcome === 'pray'
-              ? 'ยกมือไหว้เงาผีอย่างสุภาพ แล้วเดินเข้าห้องอย่างสงบ'
-              : state.ghostOutcome === 'look'
-                ? 'กล้าหันไปมองตรงๆ พิสูจน์ความจริงด้วยตาตัวเอง'
-                : 'รีบเดินเข้าคอนโดหลบเงามืดในซอย';
+      const dogDesc = state.dogAction === 'buy_now'
+        ? 'น้องหมาจำกลิ่นคุณได้แม่น! (ตอนเย็นอาจมีเซอร์ไพรส์)'
+        : state.dogAction === 'later'
+          ? 'คุณตั้งใจจะกลับมาหาน้องหมาตอนเย็น'
+          : 'คุณเดินผ่านน้องหมาไปแบบเงียบๆ';
 
       document.getElementById('summaryText').innerHTML = `
-        <strong>${state.profile.name}</strong> • Karma รวม: <strong>${state.karma}</strong><br/>
-        • ร่ม: ${state.hasUmbrella ? 'หยิบมา (' + state.rainAction + ')' : 'ไม่ได้หยิบมา (' + state.rainAction + ')'}<br/>
-        • การเดินทาง: ${state.transit === 'bus' ? 'รถเมล์' : 'แท็กซี่'} (${state.transitDetail})<br/>
+        <strong>${state.profile.name}</strong> (${state.profile.petEmoji} อยู่กับ${state.profile.pet})<br/>
+        • ร่ม: ${state.hasUmbrella ? 'หยิบติดมือมาด้วย ☂️' : 'ไม่ได้หยิบมา'}<br/>
+        • การก้าวออกจากห้อง: ${state.stepFoot === 'left' ? 'เท้าซ้าย' : state.stepFoot === 'right' ? 'เท้าขวา' : 'เดินออกไปเลย'}<br/>
+        • เพื่อนบ้าน/รปภ.: ${state.greetedNeighbor ? 'ทักทายเพื่อนบ้าน' : 'เดินผ่านเพื่อนบ้าน'} / ${state.greetedGuard ? 'ไหว้ รปภ.' : 'เดินผ่าน รปภ.'}<br/>
         • ลิฟต์: ${state.usedElevator ? (state.gaveUpElevator ? 'เสียสละลงให้คนรีบ' : 'ยืนต่อในลิฟต์') : 'เดินลงบันไดหนีไฟ'}<br/>
-        • เหตุการณ์ท้ายซอย: ${ghostMsg}
+        • น้องหมาหน้าคอนโด: ${dogDesc}<br/>
+        • <strong>Karma Score:</strong> ${state.karma}
       `;
 
       const payload = {
@@ -714,10 +600,6 @@
           gaveUpElevator: state.gaveUpElevator,
           greetedGuard: state.greetedGuard,
           dogAction: state.dogAction,
-          transit: state.transit,
-          transitDetail: state.transitDetail,
-          rainAction: state.rainAction,
-          ghostOutcome: state.ghostOutcome,
           karma: state.karma
         },
         behavior_log: state.logs
@@ -730,8 +612,6 @@
       state.karma = 0;
       state.hasUmbrella = false;
       state.dogAction = null;
-      state.rainAction = null;
-      state.ghostOutcome = null;
       showScreen('screen-play');
       renderStep('umbrella');
     };
