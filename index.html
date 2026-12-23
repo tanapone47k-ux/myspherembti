@@ -3,84 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MySphere — เช้าวันหนึ่งที่กรุงเทพฯ</title>
+  <title>MySphere — 2D Life Sim (ซอย 4.5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #1e1916;
-      --card: #2c241f;
-      --card-soft: #3a3029;
+      --bg: #181412;
+      --card: #28211d;
       --accent: #f4a261;
       --accent-2: #e9c46a;
       --text: #f7efe5;
       --muted: #b9a899;
-      --good: #81b29a;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: 'IBM Plex Sans Thai', sans-serif;
-      background: radial-gradient(circle at top, #352922 0%, #161210 100%);
+      background: radial-gradient(circle at top, #352922 0%, #120f0d 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 12px;
+      padding: 10px;
+      overflow: hidden;
     }
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       background: var(--card);
-      border-radius: 24px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-      border: 1px solid rgba(244,162,97,0.18);
+      border-radius: 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      border: 1px solid rgba(244,162,97,0.2);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 680px;
+      max-height: 96vh;
     }
     .topbar {
-      padding: 12px 16px;
-      background: rgba(0,0,0,0.22);
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.3);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
-      color: var(--muted);
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
-    .brand { color: var(--accent-2); font-weight: 700; letter-spacing: 0.4px; }
+    .brand { color: var(--accent-2); font-weight: 700; }
     .badges { display: flex; gap: 6px; font-size: 12px; }
-    .badge {
-      background: rgba(255,255,255,0.08);
-      padding: 3px 8px;
-      border-radius: 999px;
-      color: var(--text);
-    }
-    .screen {
-      flex: 1;
-      padding: 18px;
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      animation: fadeIn 0.35s ease;
-    }
-    .screen.active { display: flex; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    h1, h2 { margin: 0; font-weight: 600; }
-    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .badge { background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 999px; }
 
-    /* Character Preview */
+    .screen { display: none; flex-direction: column; padding: 16px; gap: 12px; overflow-y: auto; }
+    .screen.active { display: flex; }
+
+    /* Creator */
     .preview-box {
       background: linear-gradient(180deg, #4b3a30 0%, #2a211c 100%);
-      border-radius: 18px;
-      height: 170px;
+      border-radius: 16px;
+      height: 130px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -88,242 +69,125 @@
       position: relative;
       border: 1px solid rgba(255,255,255,0.08);
     }
-    .avatar-svg { width: 96px; height: 112px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
-    .pet-float {
-      position: absolute;
-      right: 24px;
-      bottom: 18px;
-      font-size: 30px;
-      animation: bob 2.4s ease-in-out infinite;
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-    .preview-name { font-size: 13px; color: var(--accent-2); margin-top: 4px; font-weight: 500; }
-
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 13px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; color: var(--muted); }
     input[type="text"], select {
-      width: 100%;
-      background: #1d1714;
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 15px;
-      outline: none;
+      width: 100%; background: #1a1512; border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); padding: 9px 12px; border-radius: 10px; font-family: inherit; font-size: 14px;
     }
-    input[type="text"]:focus, select:focus { border-color: var(--accent); }
-
-    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-    .swatch {
-      width: 30px; height: 30px; border-radius: 50%;
-      border: 2px solid transparent; cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .swatch.selected { border-color: #fff; transform: scale(1.12); }
-
-    .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip-row.four { grid-template-columns: repeat(4, 1fr); }
     .chip {
-      background: #1d1714;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 13px;
-      cursor: pointer;
-      color: var(--text);
-      transition: all 0.15s ease;
+      background: #1a1512; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 12.5px; cursor: pointer;
     }
-    .chip.selected {
-      background: rgba(244,162,97,0.2);
-      border-color: var(--accent);
-      color: var(--accent-2);
-    }
-
+    .chip.selected { background: rgba(244,162,97,0.22); border-color: var(--accent); color: var(--accent-2); }
+    .swatches { display: flex; gap: 8px; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .swatch.selected { border-color: #fff; transform: scale(1.1); }
     .btn-primary {
-      margin-top: auto;
       background: linear-gradient(135deg, var(--accent), #e76f51);
-      color: #fff;
-      border: none;
-      padding: 14px;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(231,111,81,0.3);
-      transition: transform 0.12s ease;
+      color: #fff; border: none; padding: 13px; border-radius: 12px;
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    .btn-primary:active { transform: scale(0.98); }
 
-    /* Scene Stage */
-    .scene-stage {
-      height: 210px;
-      border-radius: 18px;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.08);
+    /* Game Screen */
+    #screen-game { padding: 0; gap: 0; position: relative; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 460px;
+      background: #1d1815;
+      touch-action: none;
+    }
+    .hud-bottom {
+      padding: 10px 14px;
+      background: #1a1512;
+      font-size: 12.5px;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      padding: 16px;
-    }
-    .scene-condo { background: linear-gradient(180deg, #6d597a 0%, #b56576 45%, #3d2c2e 45%, #2a1e1f 100%); }
-    .scene-hall { background: linear-gradient(180deg, #3c4654 0%, #2d343e 55%, #1f232a 55%, #181b20 100%); }
-    .scene-street { background: linear-gradient(180deg, #f4a261 0%, #e9c46a 42%, #555b6e 42%, #3a3f4b 100%); }
-
-    .sun-beam {
-      position: absolute; top: -20px; left: 20px; width: 120px; height: 220px;
-      background: linear-gradient(180deg, rgba(255,235,175,0.28), rgba(255,235,175,0));
-      transform: skewX(-22deg); pointer-events: none;
-    }
-    .stage-prop {
-      font-size: 46px;
-      z-index: 2;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
-    }
-    .stage-label {
-      position: absolute;
-      top: 12px; left: 14px;
-      background: rgba(0,0,0,0.45);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--accent-2);
-    }
-
-    .prompt-text {
-      text-align: center;
-      font-size: 19px;
-      font-weight: 600;
-      margin: 6px 0 2px;
-      color: var(--text);
-    }
-    .choices-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .choice-card {
-      background: var(--card-soft);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 16px 10px;
-      color: var(--text);
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      border-top: 1px solid rgba(255,255,255,0.08);
     }
-    .choice-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .choice-card:active { transform: scale(0.97); }
-    .choice-icon { font-size: 32px; }
-    .choice-title { font-size: 14px; font-weight: 500; text-align: center; }
 
-    .feedback-toast {
-      background: rgba(129,178,154,0.16);
-      border: 1px solid rgba(129,178,154,0.4);
-      color: #d8f3dc;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      text-align: center;
-      min-height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* Modal Popup */
+    .modal-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.62);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 20;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 380px; background: #2c241f;
+      border-radius: 20px; padding: 18px; border: 1px solid rgba(244,162,97,0.35);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6); text-align: center;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; color: var(--text); }
+    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-btn {
+      background: #3a3029; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 12px 8px; color: var(--text);
+      font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .choice-btn:hover { border-color: var(--accent); }
+    .choice-btn .icon { font-size: 26px; }
+    .choice-btn .txt { font-size: 13px; }
+
+    .toast {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(20,16,14,0.9); color: var(--accent-2);
+      padding: 6px 14px; border-radius: 999px; font-size: 12.5px;
+      border: 1px solid rgba(244,162,97,0.3); opacity: 0; transition: opacity 0.25s ease;
+      pointer-events: none; z-index: 15; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
 
     /* Summary */
     .summary-card {
-      background: #1d1714;
-      border-radius: 16px;
-      padding: 14px;
-      border: 1px solid rgba(244,162,97,0.2);
-      font-size: 14px;
-      line-height: 1.6;
+      background: #1a1512; border-radius: 14px; padding: 12px;
+      border: 1px solid rgba(244,162,97,0.2); font-size: 13px; line-height: 1.6;
     }
     pre {
-      background: #120e0c;
-      color: #e9c46a;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 11px;
-      overflow-x: auto;
-      max-height: 190px;
-      margin: 0;
-      border: 1px solid rgba(255,255,255,0.08);
+      background: #110d0b; color: #e9c46a; padding: 10px; border-radius: 10px;
+      font-size: 10.5px; overflow-x: auto; max-height: 165px; margin: 0;
     }
     .row-btns { display: flex; gap: 8px; }
     .btn-ghost {
-      flex: 1;
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-      border: none;
-      padding: 12px;
-      border-radius: 12px;
-      font-family: inherit;
-      cursor: pointer;
+      flex: 1; background: rgba(255,255,255,0.08); color: var(--text);
+      border: none; padding: 11px; border-radius: 12px; font-family: inherit; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="brand">MySphere • ซอย 4.5</div>
+      <div class="brand">MySphere • ซอย 4.5 (2D)</div>
       <div class="badges">
+        <span class="badge" id="zoneBadge">ห้องคอนโด</span>
         <span class="badge" id="timeBadge">07:15</span>
-        <span class="badge" id="itemBadge">🎒 ว่าง</span>
+        <span class="badge" id="itemBadge">🎒</span>
       </div>
     </div>
 
     <!-- SCREEN 1: CHARACTER CREATOR -->
     <div class="screen active" id="screen-create">
-      <div>
-        <h2>สร้างตัวละครของคุณ</h2>
-        <p class="subtitle">เช้าวันใหม่กำลังจะเริ่มขึ้นในคอนโดใจกลางเมือง...</p>
-      </div>
-
       <div class="preview-box">
-        <svg class="avatar-svg" viewBox="0 0 100 120" id="avatarSvg">
-          <!-- Body / Shirt -->
-          <rect id="svgShirt" x="26" y="68" width="48" height="44" rx="14" fill="#457b9d" />
-          <!-- Head -->
-          <circle cx="50" cy="44" r="24" fill="#f6d5b8" />
-          <!-- Hair -->
-          <path id="svgHair" d="M24 44 C24 18, 76 18, 76 44 C70 30, 30 30, 24 44 Z" fill="#2b211c" />
-          <!-- Eyes -->
-          <circle cx="42" cy="46" r="3" fill="#2b211c" />
-          <circle cx="58" cy="46" r="3" fill="#2b211c" />
-          <!-- Blush -->
-          <circle cx="35" cy="52" r="3" fill="#f4a261" opacity="0.45" />
-          <circle cx="65" cy="52" r="3" fill="#f4a261" opacity="0.45" />
-          <!-- Smile -->
-          <path d="M44 54 Q50 60 56 54" stroke="#7f5539" stroke-width="2.2" fill="none" stroke-linecap="round" />
-        </svg>
-        <div class="pet-float" id="previewPet">🐈</div>
-        <div class="preview-name" id="previewName">นักเดินทาง</div>
+        <canvas id="previewCanvas" width="140" height="90" style="width:140px;height:90px;background:transparent;"></canvas>
+        <div id="previewName" style="font-size:12.5px;color:var(--accent-2);font-weight:600;">นักเดินทาง</div>
       </div>
 
       <div class="field">
         <label>ชื่อของคุณ</label>
-        <input type="text" id="inputName" placeholder="เช่น มีน, ซัน, ต้น..." maxlength="20" />
+        <input type="text" id="inputName" placeholder="เช่น มีน, ซัน, ต้น..." maxlength="18" />
       </div>
 
       <div class="field">
-        <label>ตอนนี้คุณกำลัง...</label>
-        <select id="inputRole">
-          <option value="student">เรียนอยู่ (มหาวิทยาลัย/โรงเรียน)</option>
-          <option value="office">ทำงานออฟฟิศ</option>
-          <option value="creative">สายอิสระ / ฟรีแลนซ์ / สร้างสรรค์</option>
-          <option value="searching">กำลังพักใจ / ค้นหาตัวเอง</option>
-        </select>
+        <label>เพศ / สไตล์ตัวละคร</label>
+        <div class="chip-row" id="genderChoices">
+          <div class="chip selected" data-gender="male">👦 ชาย</div>
+          <div class="chip" data-gender="female">👧 หญิง</div>
+          <div class="chip" data-gender="nb">🧑 ไม่ระบุ</div>
+        </div>
       </div>
 
       <div class="field">
@@ -338,7 +202,7 @@
 
       <div class="field">
         <label>สัตว์เลี้ยงในห้อง</label>
-        <div class="chip-row" id="petChoices">
+        <div class="chip-row four" id="petChoices">
           <div class="chip selected" data-pet="🐈" data-label="แมว">🐈 แมว</div>
           <div class="chip" data-pet="🐕" data-label="หมา">🐕 หมา</div>
           <div class="chip" data-pet="🐟" data-label="ปลา">🐟 ปลา</div>
@@ -346,34 +210,34 @@
         </div>
       </div>
 
-      <button class="btn-primary" id="btnStart">เริ่มเช้าวันใหม่ →</button>
+      <button class="btn-primary" id="btnStart">เข้าสู่โลก 2D →</button>
     </div>
 
-    <!-- SCREEN 2: GAMEPLAY -->
-    <div class="screen" id="screen-play">
-      <div class="scene-stage scene-condo" id="sceneStage">
-        <div class="stage-label" id="sceneLabel">ห้องคอนโด</div>
-        <div class="sun-beam"></div>
-        <div class="stage-prop" id="propLeft">🚪</div>
-        <div class="stage-prop" id="propRight">☂️</div>
+    <!-- SCREEN 2: 2D WALKABLE GAME -->
+    <div class="screen" id="screen-game">
+      <div class="toast" id="toast">แตะพื้น หรือใช้ WASD / ลูกศรเพื่อเดิน</div>
+      <canvas id="gameCanvas" width="520" height="460"></canvas>
+      <div class="hud-bottom">
+        <span id="hintText">เดินไปที่ประตูหรือของที่มีแสงกระพริบ</span>
+        <span id="karmaBadge">Karma: 0</span>
       </div>
 
-      <div class="prompt-text" id="promptText">ร่มวางอยู่ข้างประตู...</div>
-      <div class="choices-grid" id="choicesGrid"></div>
-      <div class="feedback-toast" id="feedbackToast">เลือกตามสัญชาตญาณของคุณได้เลย</div>
+      <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal">
+          <h3 id="modalTitle">...</h3>
+          <div class="choices-grid" id="modalChoices"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- SCREEN 3: SUMMARY & JSON LOG -->
+    <!-- SCREEN 3: SUMMARY -->
     <div class="screen" id="screen-summary">
-      <h2>จบช่วงเช้าแล้ว! (เฟส 1)</h2>
-      <p class="subtitle">นี่คือร่องรอยการตัดสินใจเล็กๆ ของคุณ ก่อนส่งให้ MySphere AI วิเคราะห์ MBTI แบบเงียบๆ ตอนจบวัน:</p>
-
+      <h2 id="endingTitle" style="margin:0;">กลับถึงห้องแล้ว 🌙</h2>
       <div class="summary-card" id="summaryText"></div>
       <pre id="jsonOutput"></pre>
-
       <div class="row-btns">
-        <button class="btn-ghost" id="btnCopyJson">📋 คัดลอก JSON</button>
-        <button class="btn-primary" style="margin-top:0; flex:1;" id="btnRestart">🔄 เล่นอีกครั้ง</button>
+        <button class="btn-ghost" id="btnCopy">📋 คัดลอก JSON</button>
+        <button class="btn-primary" style="flex:1;" id="btnRestart">🔄 เล่นอีกครั้ง</button>
       </div>
     </div>
   </div>
@@ -383,23 +247,105 @@
     const shirtColors = ['#457b9d', '#2a9d8f', '#e76f51', '#6d597a', '#3a3f4b', '#e9c46a'];
 
     const state = {
-      profile: { name: 'นักเดินทาง', role: 'student', hair: hairColors[0], shirt: shirtColors[0], pet: 'แมว', petEmoji: '🐈' },
+      profile: { name: 'นักเดินทาง', gender: 'male', hair: hairColors[0], shirt: shirtColors[0], pet: 'แมว', petEmoji: '🐈' },
+      zone: 'condo',
       time: '07:15',
       hasUmbrella: false,
-      stepFoot: null,
       greetedNeighbor: false,
-      usedElevator: null,
       gaveUpElevator: false,
-      greetedGuard: false,
       dogAction: null,
+      transit: null,
+      rainAction: null,
+      ghostOutcome: null,
       karma: 0,
+      doneEvents: {},
       logs: []
     };
 
-    let stepStartTime = Date.now();
-    let currentStepId = '';
+    // Creator Preview
+    const pCanvas = document.getElementById('previewCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    function drawCharacter(ctx, x, y, profile, t = 0, facing = 1, walking = false, umbrella = false) {
+      const bob = walking ? Math.abs(Math.sin(t * 10)) * 4 : Math.sin(t * 3) * 1.5;
+      ctx.save();
+      ctx.translate(x, y);
 
-    // Init Swatches
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(0, 18, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs
+      const legSwing = walking ? Math.sin(t * 10) * 5 : 0;
+      ctx.fillStyle = '#2b2d42';
+      ctx.fillRect(-7, 6 + legSwing * 0.4, 5, 11);
+      ctx.fillRect(2, 6 - legSwing * 0.4, 5, 11);
+
+      // Body (Shirt / Dress slightly wider for female)
+      ctx.fillStyle = profile.shirt;
+      if (profile.gender === 'female') {
+        ctx.beginPath();
+        ctx.moveTo(-10, -8 - bob);
+        ctx.lineTo(10, -8 - bob);
+        ctx.lineTo(13, 10 - bob);
+        ctx.lineTo(-13, 10 - bob);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(-11, -9 - bob, 22, 18, 6);
+        ctx.fill();
+      }
+
+      // Head
+      ctx.fillStyle = '#f6d5b8';
+      ctx.beginPath();
+      ctx.arc(0, -19 - bob, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair by gender
+      ctx.fillStyle = profile.hair;
+      ctx.beginPath();
+      ctx.arc(0, -21 - bob, 12.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+      if (profile.gender === 'female') {
+        ctx.fillRect(-12.5, -21 - bob, 5, 16);
+        ctx.fillRect(7.5, -21 - bob, 5, 16);
+      } else if (profile.gender === 'nb') {
+        ctx.fillRect(-12, -21 - bob, 4, 10);
+        ctx.fillRect(8, -21 - bob, 4, 10);
+      }
+
+      // Eyes
+      ctx.fillStyle = '#2b211c';
+      const ex = facing * 2;
+      ctx.fillRect(-5 + ex, -20 - bob, 2.5, 3);
+      ctx.fillRect(2.5 + ex, -20 - bob, 2.5, 3);
+
+      // Umbrella when raining
+      if (umbrella) {
+        ctx.strokeStyle = '#d4a373';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(9, -2 - bob);
+        ctx.lineTo(9, -40 - bob);
+        ctx.stroke();
+        ctx.fillStyle = '#e76f51';
+        ctx.beginPath();
+        ctx.arc(9, -36 - bob, 22, Math.PI, 0);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderPreview() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      drawCharacter(pCtx, 62, 62, state.profile, performance.now() / 1000, 0, false, false);
+      pCtx.font = '24px serif';
+      pCtx.fillText(state.profile.petEmoji, 96, 72);
+    }
+
     function renderSwatches(id, colors, current, onPick) {
       const wrap = document.getElementById(id);
       wrap.innerHTML = '';
@@ -411,21 +357,19 @@
         wrap.appendChild(el);
       });
     }
-    renderSwatches('hairSwatches', hairColors, state.profile.hair, c => {
-      state.profile.hair = c;
-      document.getElementById('svgHair').setAttribute('fill', c);
-    });
-    renderSwatches('shirtSwatches', shirtColors, state.profile.shirt, c => {
-      state.profile.shirt = c;
-      document.getElementById('svgShirt').setAttribute('fill', c);
-    });
+    renderSwatches('hairSwatches', hairColors, state.profile.hair, c => state.profile.hair = c);
+    renderSwatches('shirtSwatches', shirtColors, state.profile.shirt, c => state.profile.shirt = c);
 
     document.getElementById('inputName').addEventListener('input', e => {
       state.profile.name = e.target.value.trim() || 'นักเดินทาง';
       document.getElementById('previewName').textContent = state.profile.name;
     });
-    document.getElementById('inputRole').addEventListener('change', e => {
-      state.profile.role = e.target.value;
+    document.querySelectorAll('#genderChoices .chip').forEach(ch => {
+      ch.onclick = () => {
+        document.querySelectorAll('#genderChoices .chip').forEach(x => x.classList.remove('selected'));
+        ch.classList.add('selected');
+        state.profile.gender = ch.dataset.gender;
+      };
     });
     document.querySelectorAll('#petChoices .chip').forEach(ch => {
       ch.onclick = () => {
@@ -433,8 +377,175 @@
         ch.classList.add('selected');
         state.profile.pet = ch.dataset.label;
         state.profile.petEmoji = ch.dataset.pet;
-        document.getElementById('previewPet').textContent = ch.dataset.pet;
       };
+    });
+
+    // Game Engine
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const player = { x: 100, y: 260, tx: null, ty: null, speed: 170, facing: 1, walking: false };
+    const keys = {};
+    let modalOpen = false;
+    let lastTime = performance.now();
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function openModal(title, choices, stepId, onPick) {
+      modalOpen = true;
+      player.tx = null; player.ty = null;
+      const start = Date.now();
+      document.getElementById('modalTitle').textContent = title;
+      const grid = document.getElementById('modalChoices');
+      grid.innerHTML = '';
+      choices.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.innerHTML = `<span class="icon">${ch.icon}</span><span class="txt">${ch.text}</span>`;
+        b.onclick = () => {
+          state.logs.push({ step: stepId, choice: ch.value, label: ch.text, response_time_ms: Date.now() - start });
+          document.getElementById('modalBackdrop').classList.remove('open');
+          modalOpen = false;
+          if (ch.toast) showToast(ch.toast);
+          onPick(ch.value);
+          updateHud();
+        };
+        grid.appendChild(b);
+      });
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function updateHud() {
+      const zoneNames = { condo: 'ห้องคอนโด', hall: 'โถงทางเดิน & ลิฟต์', street: 'หน้าคอนโด • ปากซอย', evening: 'ซอย 4.5 (ตอนเย็น)' };
+      document.getElementById('zoneBadge').textContent = zoneNames[state.zone];
+      document.getElementById('timeBadge').textContent = state.time;
+      const items = [];
+      if (state.hasUmbrella) items.push('☂️');
+      if (state.dogAction === 'buy_now') items.push('🍢');
+      document.getElementById('itemBadge').textContent = items.length ? items.join(' ') : '🎒';
+      document.getElementById('karmaBadge').textContent = 'Karma: ' + state.karma;
+    }
+
+    const zones = {
+      condo: {
+        bg: '#3b2f2a', floor: '#5c463a',
+        hint: 'เดินไปที่ร่ม ☂️ หรือเดินออกประตู 🚪',
+        spots: () => [
+          ...(state.hasUmbrella ? [] : [{ id: 'umbrella', x: 350, y: 185, icon: '☂️', label: 'ร่ม', r: 34, act: () => {
+            openModal('หยิบร่มติดมือไปด้วยไหม?', [
+              { icon: '☂️', text: 'หยิบไปด้วย', value: 'take', toast: 'หยิบร่มมาแล้ว!' },
+              { icon: '🚶', text: 'ปล่อยไว้', value: 'leave', toast: 'ไม่เป็นไร แดดยังออกอยู่' }
+            ], 'umbrella', v => { if (v === 'take') state.hasUmbrella = true; state.doneEvents.umbrella = true; });
+          }}]),
+          { id: 'pet', x: 110, y: 190, icon: state.profile.petEmoji, label: state.profile.pet, r: 32, act: () => {
+            showToast(`${state.profile.pet}ส่งเสียงทักทายเบาๆ`);
+          }},
+          { id: 'door', x: 455, y: 245, icon: '🚪', label: 'ออกห้อง', r: 38, act: () => {
+            state.zone = 'hall'; state.time = '07:20'; player.x = 75; player.y = 260; updateHud();
+            showToast('ออกมาที่โถงทางเดินคอนโด');
+          }}
+        ]
+      },
+      hall: {
+        bg: '#2b303a', floor: '#434a59',
+        hint: 'เดินผ่านเพื่อนบ้านไปลงลิฟต์ 🛗 หรือบันได 🪜',
+        spots: () => [
+          { id: 'neighbor', x: 210, y: 250, icon: '🧑‍💼', label: 'เพื่อนบ้าน', r: 34, act: () => {
+            if (state.doneEvents.neighbor) return;
+            openModal('เพื่อนบ้านเดินสวนมา...', [
+              { icon: '😊', text: 'ยิ้มทักทาย', value: 'greet', toast: 'เพื่อนบ้านยิ้มตอบอย่างอบอุ่น' },
+              { icon: '🎧', text: 'เดินผ่านเงียบๆ', value: 'pass', toast: 'พยักหน้าเบาๆ แล้วเดินต่อ' }
+            ], 'neighbor', v => { state.doneEvents.neighbor = true; if (v === 'greet') { state.greetedNeighbor = true; state.karma += 1; } });
+          }},
+          { id: 'elevator', x: 420, y: 175, icon: '🛗', label: 'ลิฟต์', r: 38, act: () => {
+            openModal('ลิฟต์เต็ม! มีคนรีบมากจะขอขึ้น', [
+              { icon: '🤝', text: 'เสียสละลงให้เขา', value: 'give_up', toast: 'เขาขอบคุณรัวๆ คุณได้ Karma +2' },
+              { icon: '⏳', text: 'ยืนต่อในลิฟต์', value: 'stay', toast: 'ลงมาถึงชั้นล่างพร้อมกัน' }
+            ], 'elevator', v => {
+              if (v === 'give_up') { state.gaveUpElevator = true; state.karma += 2; }
+              state.zone = 'street'; state.time = '07:32'; player.x = 70; player.y = 265; updateHud();
+            });
+          }},
+          { id: 'stairs', x: 420, y: 340, icon: '🪜', label: 'บันได', r: 38, act: () => {
+            state.logs.push({ step: 'elevator', choice: 'stairs', label: 'เดินลงบันไดหนีไฟ' });
+            state.zone = 'street'; state.time = '07:35'; player.x = 70; player.y = 265; updateHud();
+            showToast('เดินลงบันไดมาถึงหน้าคอนโดแล้ว');
+          }}
+        ]
+      },
+      street: {
+        bg: '#f4a261', floor: '#555b6e',
+        hint: 'ทักทาย รปภ. ดูน้องหมา 🐕‍🦺 แล้วไปขึ้นรถ 🚌',
+        spots: () => [
+          { id: 'guard', x: 140, y: 195, icon: '👮', label: 'พี่ รปภ.', r: 34, act: () => {
+            if (state.doneEvents.guard) return;
+            openModal('เดินผ่านป้อม รปภ.', [
+              { icon: '🙏', text: 'ไหว้ทักทาย', value: 'greet', toast: 'ไปดีมาดีนะครับ!' },
+              { icon: '💨', text: 'รีบเดินผ่าน', value: 'skip', toast: 'รีบเดินตรงไปปากซอย' }
+            ], 'guard', v => { state.doneEvents.guard = true; if (v === 'greet') state.karma += 1; });
+          }},
+          { id: 'dog', x: 295, y: 290, icon: '🐕‍🦺', label: 'หมาป่วย', r: 36, act: () => {
+            if (state.doneEvents.dog) return;
+            openModal('เจอหมาผอมป่วยข้างร้านปิ้งไก่', [
+              { icon: '🍢', text: 'ซื้อปิ้งไก่ให้เลย', value: 'buy_now', toast: 'น้องหมากินเสร็จกระดิกหางใหญ่เลย!' },
+              { icon: '🌆', text: 'ซื้อให้ตอนเย็น', value: 'later', toast: 'จำไว้ในใจว่าจะกลับมาตอนเย็น' },
+              { icon: '👀', text: 'มองแล้วเดินผ่าน', value: 'pass', toast: 'ถอนหายใจแล้วเดินต่อ' }
+            ], 'dog', v => { state.doneEvents.dog = true; state.dogAction = v; if (v === 'buy_now') state.karma += 3; });
+          }},
+          { id: 'bus', x: 455, y: 235, icon: '🚌', label: 'ไปทำงาน/เรียน', r: 40, act: () => {
+            openModal('จะไปยังไงดี?', [
+              { icon: '🚌', text: 'ขึ้นรถเมล์', value: 'bus', toast: 'ตัดชึบ! ข้ามมาตอนเย็นฝนตก...' },
+              { icon: '🚕', text: 'เรียกแท็กซี่', value: 'taxi', toast: 'ตัดชึบ! ข้ามมาตอนเย็นฝนตก...' }
+            ], 'transit', v => {
+              state.transit = v;
+              state.zone = 'evening'; state.time = '18:15'; player.x = 70; player.y = 265; updateHud();
+            });
+          }}
+        ]
+      },
+      evening: {
+        bg: '#1d2d44', floor: '#2b2d42',
+        hint: 'เดินกลับเข้าประตูคอนโด 🏢 (ระวังเงาข้างหลัง!)',
+        spots: () => [
+          { id: 'ghost', x: 280, y: 245, icon: state.dogAction === 'buy_now' ? '🐕‍🦺' : '👻', label: state.dogAction === 'buy_now' ? 'น้องหมา!' : 'เงาแปลกๆ', r: 42, act: () => {
+            if (state.doneEvents.ghost) return;
+            openModal(
+              state.dogAction === 'buy_now'
+                ? 'มีเงาผีตามมา! แต่น้องหมาวิ่งมาเห่าไล่ให้!'
+                : 'มีเงาผีลอยตามมาในซอยมืด...',
+              state.dogAction === 'buy_now'
+                ? [
+                    { icon: '🐕', text: 'ลูบหัวน้องหมา', value: 'dog_saved', toast: 'น้องหมาไล่ผีหายวับไปแล้ว!' },
+                    { icon: '🍢', text: 'สัญญาจะซื้ออีก', value: 'dog_promise', toast: 'น้องหมาเดินมาส่งถึงหน้าห้อง' }
+                  ]
+                : [
+                    { icon: '🙏', text: 'ยกมือไหว้เบาๆ', value: 'pray', toast: 'เงาผีค่อยๆ จางหายไปอย่างสุภาพ' },
+                    { icon: '👀', text: 'หันไปมองตรงๆ', value: 'look', toast: 'เป็นแค่เงาต้นไม้กับลมพัด!' }
+                  ],
+              'ghost', v => { state.doneEvents.ghost = true; state.ghostOutcome = v; if (v === 'dog_saved') state.karma += 2; }
+            );
+          }},
+          { id: 'home', x: 455, y: 235, icon: '🏢', label: 'กลับเข้าห้อง', r: 40, act: () => {
+            showSummary();
+          }}
+        ]
+      }
+    };
+
+    window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+    canvas.addEventListener('pointerdown', e => {
+      if (modalOpen) return;
+      const rect = canvas.getBoundingClientRect();
+      player.tx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      player.ty = (e.clientY - rect.top) * (canvas.height / rect.height);
     });
 
     function showScreen(id) {
@@ -442,187 +553,120 @@
       document.getElementById(id).classList.add('active');
     }
 
-    function updateBadges() {
-      document.getElementById('timeBadge').textContent = state.time;
-      const items = [];
-      if (state.hasUmbrella) items.push('☂️');
-      if (state.dogAction === 'buy_now') items.push('🍢');
-      document.getElementById('itemBadge').textContent = items.length ? items.join(' ') : '🎒 ว่าง';
-    }
-
-    const steps = {
-      umbrella: {
-        sceneClass: 'scene-condo', label: 'หน้าประตูห้อง', left: '🚪', right: '☂️', time: '07:15',
-        prompt: 'ร่มวางอยู่ข้างประตู... แดดยังออกอยู่',
-        choices: [
-          { icon: '☂️', text: 'หยิบติดมือไป', value: 'take', trait: 'Si/Ni/J', toast: 'คุณหยิบร่มติดมือมา เผื่อฝนตกตอนเย็น' },
-          { icon: '🚶', text: 'ปล่อยไว้ เดินออกเลย', value: 'leave', trait: 'Se/P', toast: 'คุณเดินออกจากห้องตัวปลิว สบายๆ' }
-        ],
-        onSelect: (v) => { state.hasUmbrella = (v === 'take'); return 'footstep'; }
-      },
-      footstep: {
-        sceneClass: 'scene-condo', label: 'ธรณีประตู', left: '👟', right: '✨', time: '07:16',
-        prompt: 'ก้าวแรกออกจากห้อง...',
-        choices: [
-          { icon: '⬅️', text: 'ก้าวเท้าซ้าย', value: 'left', trait: 'Intuition/Ritual', toast: 'ก้าวซ้ายเบาๆ เหมือนเปิดวันใหม่' },
-          { icon: '➡️', text: 'ก้าวเท้าขวา', value: 'right', trait: 'Si/Tradition', toast: 'ก้าวขวาเอาฤกษ์เอาชัยหน่อย' },
-          { icon: '🏃', text: 'ก้าวไปเลยไม่ได้คิด', value: 'auto', trait: 'Se/Spontaneous', toast: 'ไม่ทันคิดอะไรก็เดินออกมาแล้ว' }
-        ],
-        onSelect: (v) => { state.stepFoot = v; return 'neighbor'; }
-      },
-      neighbor: {
-        sceneClass: 'scene-hall', label: 'ทางเดินชั้นคอนโด', left: '🧑‍💼', right: '🚪', time: '07:18',
-        prompt: 'เพื่อนบ้านเดินสวนมาพอดี',
-        choices: [
-          { icon: '😊', text: 'ยิ้มทักทาย', value: 'greet', trait: 'Fe/E', toast: 'เพื่อนบ้านยิ้มตอบ ทำให้เช้านี้ดูอบอุ่นขึ้น' },
-          { icon: '🎧', text: 'พยักหน้า/เดินผ่าน', value: 'pass', trait: 'I/Fi', toast: 'คุณเก็บพลังงานไว้กับตัวเองเงียบๆ' }
-        ],
-        onSelect: (v) => { state.greetedNeighbor = (v === 'greet'); if (v === 'greet') state.karma += 1; return 'elevator_choice'; }
-      },
-      elevator_choice: {
-        sceneClass: 'scene-hall', label: 'โถงลิฟต์', left: '🛗', right: '🪜', time: '07:20',
-        prompt: 'จะลงไปข้างล่างทางไหน?',
-        choices: [
-          { icon: '🛗', text: 'รอลิฟต์', value: 'elevator', trait: 'Te/Efficient', toast: 'ประตูลิฟต์เปิดออกพอดี!' },
-          { icon: '🪜', text: 'เดินลงบันได', value: 'stairs', trait: 'Se/Fi', toast: 'เงียบสงบดี ได้ยืดเส้นยืดสายแต่เช้า' }
-        ],
-        onSelect: (v) => {
-          state.usedElevator = (v === 'elevator');
-          return v === 'elevator' ? 'elevator_full' : 'guard';
-        }
-      },
-      elevator_full: {
-        sceneClass: 'scene-hall', label: 'ในลิฟต์ (ชั้น 5)', left: '🛗', right: '😰', time: '07:22',
-        prompt: 'มีคนหน้าตาตื่น รีบมากจะขอขึ้น แต่ลิฟต์เต็ม!',
-        choices: [
-          { icon: '🤝', text: 'เสียสละลงให้เขา', value: 'give_up', trait: 'Fe/Altruism', toast: 'เขาไหว้ขอบคุณรัวๆ คุณรอรอบหน้าอีกนิด' },
-          { icon: '⏳', text: 'ยืนต่อในลิฟต์', value: 'stay', trait: 'Ti/Boundary', toast: 'คุณขยับชิดด้านใน แต่ลิฟต์ยังเต็มอยู่ดี' }
-        ],
-        onSelect: (v) => {
-          state.gaveUpElevator = (v === 'give_up');
-          if (v === 'give_up') { state.karma += 2; state.time = '07:28'; }
-          return 'guard';
-        }
-      },
-      guard: {
-        sceneClass: 'scene-street', label: 'หน้าคอนโด', left: '👮', right: '🏢', time: '07:30',
-        prompt: 'เดินผ่านป้อม รปภ. หน้าคอนโด',
-        choices: [
-          { icon: '🙏', text: 'ทักทาย/ยกมือไหว้', value: 'greet', trait: 'Fe/Si', toast: 'พี่ รปภ. ยิ้มกว้าง "ไปดีมาดีนะครับ!"' },
-          { icon: '💨', text: 'รีบเดินผ่านไปเลย', value: 'skip', trait: 'Te/Focused', toast: 'คุณรีบมุ่งหน้าไปปากซอย' }
-        ],
-        onSelect: (v) => { state.greetedGuard = (v === 'greet'); if (v === 'greet') state.karma += 1; return 'dog'; }
-      },
-      dog: {
-        sceneClass: 'scene-street', label: 'ปากซอย • ร้านปิ้งไก่', left: '🐕‍🦺', right: '🍢', time: '07:35',
-        prompt: 'เจอหมาผอมดูป่วยนอนอยู่ข้างทาง...',
-        choices: [
-          { icon: '🍢', text: 'ซื้อปิ้งไก่ให้เลย', value: 'buy_now', trait: 'Fe/Se/Action', toast: 'น้องหมากินอย่างเอร็ดอร่อย กระดิกหางให้ไม่หยุด!' },
-          { icon: '🌆', text: 'เดี๋ยวซื้อให้ตอนเย็น', value: 'later', trait: 'Ni/Future', toast: 'คุณจำจุดนี้ไว้ในใจ กะว่าจะแวะกลับมาดูตอนเย็น' },
-          { icon: '👀', text: 'มองสงสารแล้วเดินต่อ', value: 'pass', trait: 'Ti/Fi/Detached', toast: 'คุณถอนหายใจเบาๆ แล้วเดินมุ่งหน้าไปป้ายรถเมล์' }
-        ],
-        onSelect: (v) => {
-          state.dogAction = v;
-          if (v === 'buy_now') state.karma += 3;
-          return 'END';
-        }
-      }
-    };
-
-    function renderStep(stepId) {
-      currentStepId = stepId;
-      const step = steps[stepId];
-      state.time = step.time || state.time;
-      updateBadges();
-
-      const stage = document.getElementById('sceneStage');
-      stage.className = 'scene-stage ' + step.sceneClass;
-      document.getElementById('sceneLabel').textContent = step.label;
-      document.getElementById('propLeft').textContent = step.left;
-      document.getElementById('propRight').textContent = step.right;
-      document.getElementById('promptText').textContent = step.prompt;
-
-      const grid = document.getElementById('choicesGrid');
-      grid.innerHTML = '';
-      stepStartTime = Date.now();
-
-      step.choices.forEach(ch => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-card';
-        btn.innerHTML = `<div class="choice-icon">${ch.icon}</div><div class="choice-title">${ch.text}</div>`;
-        btn.onclick = () => {
-          const rt = Date.now() - stepStartTime;
-          state.logs.push({
-            step: stepId,
-            choice: ch.value,
-            label: ch.text,
-            trait_hint: ch.trait,
-            response_time_ms: rt
-          });
-          document.getElementById('feedbackToast').textContent = ch.toast;
-          const next = step.onSelect(ch.value);
-          updateBadges();
-          if (next === 'END') {
-            setTimeout(showSummary, 650);
-          } else {
-            setTimeout(() => renderStep(next), 550);
-          }
-        };
-        grid.appendChild(btn);
-      });
-    }
-
     function showSummary() {
       showScreen('screen-summary');
-      const dogDesc = state.dogAction === 'buy_now'
-        ? 'น้องหมาจำกลิ่นคุณได้แม่น! (ตอนเย็นอาจมีเซอร์ไพรส์)'
-        : state.dogAction === 'later'
-          ? 'คุณตั้งใจจะกลับมาหาน้องหมาตอนเย็น'
-          : 'คุณเดินผ่านน้องหมาไปแบบเงียบๆ';
-
+      document.getElementById('endingTitle').textContent = `กลับถึงห้องแล้ว! ${state.profile.petEmoji} รอต้อนรับอยู่`;
       document.getElementById('summaryText').innerHTML = `
-        <strong>${state.profile.name}</strong> (${state.profile.petEmoji} อยู่กับ${state.profile.pet})<br/>
-        • ร่ม: ${state.hasUmbrella ? 'หยิบติดมือมาด้วย ☂️' : 'ไม่ได้หยิบมา'}<br/>
-        • การก้าวออกจากห้อง: ${state.stepFoot === 'left' ? 'เท้าซ้าย' : state.stepFoot === 'right' ? 'เท้าขวา' : 'เดินออกไปเลย'}<br/>
-        • เพื่อนบ้าน/รปภ.: ${state.greetedNeighbor ? 'ทักทายเพื่อนบ้าน' : 'เดินผ่านเพื่อนบ้าน'} / ${state.greetedGuard ? 'ไหว้ รปภ.' : 'เดินผ่าน รปภ.'}<br/>
-        • ลิฟต์: ${state.usedElevator ? (state.gaveUpElevator ? 'เสียสละลงให้คนรีบ' : 'ยืนต่อในลิฟต์') : 'เดินลงบันไดหนีไฟ'}<br/>
-        • น้องหมาหน้าคอนโด: ${dogDesc}<br/>
-        • <strong>Karma Score:</strong> ${state.karma}
+        <strong>${state.profile.name}</strong> (${state.profile.gender === 'female' ? 'หญิง' : state.profile.gender === 'male' ? 'ชาย' : 'ไม่ระบุ'}) • Karma: <strong>${state.karma}</strong><br/>
+        • ร่ม: ${state.hasUmbrella ? 'พกร่มมาด้วย ☂️' : 'ไม่ได้พกร่ม'}<br/>
+        • น้องหมาหน้าคอนโด: ${state.dogAction === 'buy_now' ? 'ซื้อปิ้งไก่ให้ → ตอนเย็นมาช่วยไล่ผี! 🐕✨' : state.dogAction === 'later' ? 'ตั้งใจซื้อให้ตอนเย็น' : 'เดินผ่าน'}<br/>
+        • การเดินทาง: ${state.transit === 'bus' ? 'รถเมล์' : 'แท็กซี่'}
       `;
-
-      const payload = {
+      document.getElementById('jsonOutput').textContent = JSON.stringify({
         profile: state.profile,
-        flags: {
-          hasUmbrella: state.hasUmbrella,
-          stepFoot: state.stepFoot,
-          greetedNeighbor: state.greetedNeighbor,
-          usedElevator: state.usedElevator,
-          gaveUpElevator: state.gaveUpElevator,
-          greetedGuard: state.greetedGuard,
-          dogAction: state.dogAction,
-          karma: state.karma
-        },
+        karma: state.karma,
+        hasUmbrella: state.hasUmbrella,
+        dogAction: state.dogAction,
+        ghostOutcome: state.ghostOutcome,
         behavior_log: state.logs
-      };
-      document.getElementById('jsonOutput').textContent = JSON.stringify(payload, null, 2);
+      }, null, 2);
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (document.getElementById('screen-create').classList.contains('active')) {
+        renderPreview();
+      } else if (document.getElementById('screen-game').classList.contains('active')) {
+        // Move player
+        let dx = 0, dy = 0;
+        if (!modalOpen) {
+          if (keys['w'] || keys['arrowup']) dy -= 1;
+          if (keys['s'] || keys['arrowdown']) dy += 1;
+          if (keys['a'] || keys['arrowleft']) dx -= 1;
+          if (keys['d'] || keys['arrowright']) dx += 1;
+          if (dx || dy) { player.tx = null; player.ty = null; }
+          else if (player.tx !== null && player.ty !== null) {
+            const vx = player.tx - player.x, vy = player.ty - player.y;
+            const dist = Math.hypot(vx, vy);
+            if (dist > 6) { dx = vx / dist; dy = vy / dist; }
+            else { player.tx = null; player.ty = null; }
+          }
+        }
+        player.walking = (dx !== 0 || dy !== 0);
+        if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
+        player.x = Math.max(30, Math.min(canvas.width - 30, player.x + dx * player.speed * dt));
+        player.y = Math.max(150, Math.min(canvas.height - 40, player.y + dy * player.speed * dt));
+
+        // Draw zone
+        const z = zones[state.zone];
+        document.getElementById('hintText').textContent = z.hint;
+        ctx.fillStyle = z.bg;
+        ctx.fillRect(0, 0, canvas.width, 130);
+        ctx.fillStyle = z.floor;
+        ctx.fillRect(0, 130, canvas.width, canvas.height - 130);
+
+        // Floor tiles
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        for (let gx = 0; gx < canvas.width; gx += 48) {
+          ctx.beginPath(); ctx.moveTo(gx, 130); ctx.lineTo(gx, canvas.height); ctx.stroke();
+        }
+        for (let gy = 130; gy < canvas.height; gy += 48) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+        }
+
+        // Spots
+        const spots = z.spots();
+        spots.forEach(sp => {
+          const pulse = 0.6 + 0.4 * Math.sin(now / 300);
+          ctx.fillStyle = `rgba(244,162,97,${0.18 * pulse})`;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y + 8, sp.r * 0.72, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '32px serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(sp.icon, sp.x, sp.y + 10);
+          ctx.font = '12px IBM Plex Sans Thai';
+          ctx.fillStyle = '#f7efe5';
+          ctx.fillText(sp.label, sp.x, sp.y + 30);
+
+          if (!modalOpen && Math.hypot(player.x - sp.x, player.y - sp.y) < sp.r) {
+            sp.act();
+          }
+        });
+
+        // Player
+        drawCharacter(ctx, player.x, player.y, state.profile, now / 1000, player.facing, player.walking, state.zone === 'evening' && state.hasUmbrella);
+
+        // Rain overlay in evening
+        if (state.zone === 'evening') {
+          ctx.strokeStyle = 'rgba(190,220,255,0.28)';
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < 40; i++) {
+            const rx = ((i * 73 + now * 0.12) % canvas.width);
+            const ry = ((i * 91 + now * 0.45) % canvas.height);
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 14); ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(loop);
     }
 
     document.getElementById('btnStart').onclick = () => {
-      state.logs = [];
-      state.karma = 0;
-      state.hasUmbrella = false;
-      state.dogAction = null;
-      showScreen('screen-play');
-      renderStep('umbrella');
+      state.zone = 'condo'; state.time = '07:15'; state.hasUmbrella = false;
+      state.dogAction = null; state.karma = 0; state.doneEvents = {}; state.logs = [];
+      player.x = 120; player.y = 260;
+      updateHud();
+      showScreen('screen-game');
+      showToast('แตะพื้น หรือใช้ WASD / ลูกศรเพื่อเดิน');
     };
-
-    document.getElementById('btnCopyJson').onclick = () => {
+    document.getElementById('btnCopy').onclick = () => {
       navigator.clipboard.writeText(document.getElementById('jsonOutput').textContent);
-      document.getElementById('btnCopyJson').textContent = '✅ คัดลอกแล้ว!';
-      setTimeout(() => document.getElementById('btnCopyJson').textContent = '📋 คัดลอก JSON', 1500);
+      document.getElementById('btnCopy').textContent = '✅ คัดลอกแล้ว!';
+      setTimeout(() => document.getElementById('btnCopy').textContent = '📋 คัดลอก JSON', 1500);
     };
-
     document.getElementById('btnRestart').onclick = () => showScreen('screen-create');
+
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
