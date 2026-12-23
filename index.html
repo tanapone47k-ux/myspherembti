@@ -1,54 +1,628 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#202d35" />
-  <title>MySphere — Kaen Nakhon</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MySphere — เช้าวันหนึ่งที่กรุงเทพฯ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #1e1916;
+      --card: #2c241f;
+      --card-soft: #3a3029;
+      --accent: #f4a261;
+      --accent-2: #e9c46a;
+      --text: #f7efe5;
+      --muted: #b9a899;
+      --good: #81b29a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: radial-gradient(circle at top, #352922 0%, #161210 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      border: 1px solid rgba(244,162,97,0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 680px;
+    }
+    .topbar {
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand { color: var(--accent-2); font-weight: 700; letter-spacing: 0.4px; }
+    .badges { display: flex; gap: 6px; font-size: 12px; }
+    .badge {
+      background: rgba(255,255,255,0.08);
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+    .screen {
+      flex: 1;
+      padding: 18px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.35s ease;
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1, h2 { margin: 0; font-weight: 600; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    /* Character Preview */
+    .preview-box {
+      background: linear-gradient(180deg, #4b3a30 0%, #2a211c 100%);
+      border-radius: 18px;
+      height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .avatar-svg { width: 96px; height: 112px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
+    .pet-float {
+      position: absolute;
+      right: 24px;
+      bottom: 18px;
+      font-size: 30px;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .preview-name { font-size: 13px; color: var(--accent-2); margin-top: 4px; font-weight: 500; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    input[type="text"], select {
+      width: 100%;
+      background: #1d1714;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 2px solid transparent; cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch.selected { border-color: #fff; transform: scale(1.12); }
+
+    .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .chip {
+      background: #1d1714;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .chip.selected {
+      background: rgba(244,162,97,0.2);
+      border-color: var(--accent);
+      color: var(--accent-2);
+    }
+
+    .btn-primary {
+      margin-top: auto;
+      background: linear-gradient(135deg, var(--accent), #e76f51);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(231,111,81,0.3);
+      transition: transform 0.12s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* Scene Stage */
+    .scene-stage {
+      height: 210px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 16px;
+    }
+    .scene-condo { background: linear-gradient(180deg, #6d597a 0%, #b56576 45%, #3d2c2e 45%, #2a1e1f 100%); }
+    .scene-hall { background: linear-gradient(180deg, #3c4654 0%, #2d343e 55%, #1f232a 55%, #181b20 100%); }
+    .scene-street { background: linear-gradient(180deg, #f4a261 0%, #e9c46a 42%, #555b6e 42%, #3a3f4b 100%); }
+
+    .sun-beam {
+      position: absolute; top: -20px; left: 20px; width: 120px; height: 220px;
+      background: linear-gradient(180deg, rgba(255,235,175,0.28), rgba(255,235,175,0));
+      transform: skewX(-22deg); pointer-events: none;
+    }
+    .stage-prop {
+      font-size: 46px;
+      z-index: 2;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
+    }
+    .stage-label {
+      position: absolute;
+      top: 12px; left: 14px;
+      background: rgba(0,0,0,0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--accent-2);
+    }
+
+    .prompt-text {
+      text-align: center;
+      font-size: 19px;
+      font-weight: 600;
+      margin: 6px 0 2px;
+      color: var(--text);
+    }
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .choice-card {
+      background: var(--card-soft);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px 10px;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .choice-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .choice-card:active { transform: scale(0.97); }
+    .choice-icon { font-size: 32px; }
+    .choice-title { font-size: 14px; font-weight: 500; text-align: center; }
+
+    .feedback-toast {
+      background: rgba(129,178,154,0.16);
+      border: 1px solid rgba(129,178,154,0.4);
+      color: #d8f3dc;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Summary */
+    .summary-card {
+      background: #1d1714;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(244,162,97,0.2);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    pre {
+      background: #120e0c;
+      color: #e9c46a;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      overflow-x: auto;
+      max-height: 190px;
+      margin: 0;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .row-btns { display: flex; gap: 8px; }
+    .btn-ghost {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-  <main id="game">
-    <div id="loading">
-      <div class="loading-mark">m</div>
-      <p>กำลังเปิดพื้นที่เล็ก ๆ ของเรา...</p>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">MySphere • ซอย 4.5</div>
+      <div class="badges">
+        <span class="badge" id="timeBadge">07:15</span>
+        <span class="badge" id="itemBadge">🎒 ว่าง</span>
+      </div>
     </div>
 
-    <section class="hud" aria-live="polite">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <div><strong>MySphere</strong><small>KAEN NAKHON · 01</small></div>
+    <!-- SCREEN 1: CHARACTER CREATOR -->
+    <div class="screen active" id="screen-create">
+      <div>
+        <h2>สร้างตัวละครของคุณ</h2>
+        <p class="subtitle">เช้าวันใหม่กำลังจะเริ่มขึ้นในคอนโดใจกลางเมือง...</p>
       </div>
-      <div class="weather"><span class="rain-icon">☂</span><span>ฝนตกเบา ๆ</span><i></i><span>07:18</span></div>
-    </section>
 
-    <section class="hint">
-      <span class="key">W A S D</span> เดิน
-      <span class="hint-gap"></span>
-      <span class="key">เมาส์</span> มองรอบตัว
-      <span class="hint-gap"></span>
-      <span class="key">E</span> สำรวจ
-    </section>
-
-    <div id="crosshair"></div>
-    <div id="prompt" class="prompt hidden"><span class="key">E</span><span id="prompt-text">สำรวจ</span></div>
-
-    <aside id="story-card" class="story-card hidden">
-      <button id="close-card" aria-label="ปิด">×</button>
-      <div class="eyebrow">A QUIET MOMENT</div>
-      <h1 id="card-title">เช้าวันฝนพรำ</h1>
-      <p id="card-copy">บางครั้งเราไม่จำเป็นต้องรีบไปไหน แค่อยู่ตรงนี้สักพักก็ได้</p>
-      <div class="card-actions">
-        <button id="card-ok">อยู่ตรงนี้สักพัก</button>
+      <div class="preview-box">
+        <svg class="avatar-svg" viewBox="0 0 100 120" id="avatarSvg">
+          <!-- Body / Shirt -->
+          <rect id="svgShirt" x="26" y="68" width="48" height="44" rx="14" fill="#457b9d" />
+          <!-- Head -->
+          <circle cx="50" cy="44" r="24" fill="#f6d5b8" />
+          <!-- Hair -->
+          <path id="svgHair" d="M24 44 C24 18, 76 18, 76 44 C70 30, 30 30, 24 44 Z" fill="#2b211c" />
+          <!-- Eyes -->
+          <circle cx="42" cy="46" r="3" fill="#2b211c" />
+          <circle cx="58" cy="46" r="3" fill="#2b211c" />
+          <!-- Blush -->
+          <circle cx="35" cy="52" r="3" fill="#f4a261" opacity="0.45" />
+          <circle cx="65" cy="52" r="3" fill="#f4a261" opacity="0.45" />
+          <!-- Smile -->
+          <path d="M44 54 Q50 60 56 54" stroke="#7f5539" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        </svg>
+        <div class="pet-float" id="previewPet">🐈</div>
+        <div class="preview-name" id="previewName">นักเดินทาง</div>
       </div>
-    </aside>
 
-    <div class="bottom-note">คุณไม่จำเป็นต้องทำอะไรเลยก็ได้ · Just be here.</div>
-  </main>
+      <div class="field">
+        <label>ชื่อของคุณ</label>
+        <input type="text" id="inputName" placeholder="เช่น มีน, ซัน, ต้น..." maxlength="20" />
+      </div>
 
-  <script type="module" src="./main.js"></script>
+      <div class="field">
+        <label>ตอนนี้คุณกำลัง...</label>
+        <select id="inputRole">
+          <option value="student">เรียนอยู่ (มหาวิทยาลัย/โรงเรียน)</option>
+          <option value="office">ทำงานออฟฟิศ</option>
+          <option value="creative">สายอิสระ / ฟรีแลนซ์ / สร้างสรรค์</option>
+          <option value="searching">กำลังพักใจ / ค้นหาตัวเอง</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>สีผม</label>
+        <div class="swatches" id="hairSwatches"></div>
+      </div>
+
+      <div class="field">
+        <label>ชุดวันนี้</label>
+        <div class="swatches" id="shirtSwatches"></div>
+      </div>
+
+      <div class="field">
+        <label>สัตว์เลี้ยงในห้อง</label>
+        <div class="chip-row" id="petChoices">
+          <div class="chip selected" data-pet="🐈" data-label="แมว">🐈 แมว</div>
+          <div class="chip" data-pet="🐕" data-label="หมา">🐕 หมา</div>
+          <div class="chip" data-pet="🐟" data-label="ปลา">🐟 ปลา</div>
+          <div class="chip" data-pet="🪴" data-label="ต้นไม้">🪴 ต้นไม้</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnStart">เริ่มเช้าวันใหม่ →</button>
+    </div>
+
+    <!-- SCREEN 2: GAMEPLAY -->
+    <div class="screen" id="screen-play">
+      <div class="scene-stage scene-condo" id="sceneStage">
+        <div class="stage-label" id="sceneLabel">ห้องคอนโด</div>
+        <div class="sun-beam"></div>
+        <div class="stage-prop" id="propLeft">🚪</div>
+        <div class="stage-prop" id="propRight">☂️</div>
+      </div>
+
+      <div class="prompt-text" id="promptText">ร่มวางอยู่ข้างประตู...</div>
+      <div class="choices-grid" id="choicesGrid"></div>
+      <div class="feedback-toast" id="feedbackToast">เลือกตามสัญชาตญาณของคุณได้เลย</div>
+    </div>
+
+    <!-- SCREEN 3: SUMMARY & JSON LOG -->
+    <div class="screen" id="screen-summary">
+      <h2>จบช่วงเช้าแล้ว! (เฟส 1)</h2>
+      <p class="subtitle">นี่คือร่องรอยการตัดสินใจเล็กๆ ของคุณ ก่อนส่งให้ MySphere AI วิเคราะห์ MBTI แบบเงียบๆ ตอนจบวัน:</p>
+
+      <div class="summary-card" id="summaryText"></div>
+      <pre id="jsonOutput"></pre>
+
+      <div class="row-btns">
+        <button class="btn-ghost" id="btnCopyJson">📋 คัดลอก JSON</button>
+        <button class="btn-primary" style="margin-top:0; flex:1;" id="btnRestart">🔄 เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const hairColors = ['#2b211c', '#6f4e37', '#b07d62', '#e9c46a', '#4a4e69', '#9b2226'];
+    const shirtColors = ['#457b9d', '#2a9d8f', '#e76f51', '#6d597a', '#3a3f4b', '#e9c46a'];
+
+    const state = {
+      profile: { name: 'นักเดินทาง', role: 'student', hair: hairColors[0], shirt: shirtColors[0], pet: 'แมว', petEmoji: '🐈' },
+      time: '07:15',
+      hasUmbrella: false,
+      stepFoot: null,
+      greetedNeighbor: false,
+      usedElevator: null,
+      gaveUpElevator: false,
+      greetedGuard: false,
+      dogAction: null,
+      karma: 0,
+      logs: []
+    };
+
+    let stepStartTime = Date.now();
+    let currentStepId = '';
+
+    // Init Swatches
+    function renderSwatches(id, colors, current, onPick) {
+      const wrap = document.getElementById(id);
+      wrap.innerHTML = '';
+      colors.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'swatch' + (c === current ? ' selected' : '');
+        el.style.background = c;
+        el.onclick = () => { onPick(c); renderSwatches(id, colors, c, onPick); };
+        wrap.appendChild(el);
+      });
+    }
+    renderSwatches('hairSwatches', hairColors, state.profile.hair, c => {
+      state.profile.hair = c;
+      document.getElementById('svgHair').setAttribute('fill', c);
+    });
+    renderSwatches('shirtSwatches', shirtColors, state.profile.shirt, c => {
+      state.profile.shirt = c;
+      document.getElementById('svgShirt').setAttribute('fill', c);
+    });
+
+    document.getElementById('inputName').addEventListener('input', e => {
+      state.profile.name = e.target.value.trim() || 'นักเดินทาง';
+      document.getElementById('previewName').textContent = state.profile.name;
+    });
+    document.getElementById('inputRole').addEventListener('change', e => {
+      state.profile.role = e.target.value;
+    });
+    document.querySelectorAll('#petChoices .chip').forEach(ch => {
+      ch.onclick = () => {
+        document.querySelectorAll('#petChoices .chip').forEach(x => x.classList.remove('selected'));
+        ch.classList.add('selected');
+        state.profile.pet = ch.dataset.label;
+        state.profile.petEmoji = ch.dataset.pet;
+        document.getElementById('previewPet').textContent = ch.dataset.pet;
+      };
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function updateBadges() {
+      document.getElementById('timeBadge').textContent = state.time;
+      const items = [];
+      if (state.hasUmbrella) items.push('☂️');
+      if (state.dogAction === 'buy_now') items.push('🍢');
+      document.getElementById('itemBadge').textContent = items.length ? items.join(' ') : '🎒 ว่าง';
+    }
+
+    const steps = {
+      umbrella: {
+        sceneClass: 'scene-condo', label: 'หน้าประตูห้อง', left: '🚪', right: '☂️', time: '07:15',
+        prompt: 'ร่มวางอยู่ข้างประตู... แดดยังออกอยู่',
+        choices: [
+          { icon: '☂️', text: 'หยิบติดมือไป', value: 'take', trait: 'Si/Ni/J', toast: 'คุณหยิบร่มติดมือมา เผื่อฝนตกตอนเย็น' },
+          { icon: '🚶', text: 'ปล่อยไว้ เดินออกเลย', value: 'leave', trait: 'Se/P', toast: 'คุณเดินออกจากห้องตัวปลิว สบายๆ' }
+        ],
+        onSelect: (v) => { state.hasUmbrella = (v === 'take'); return 'footstep'; }
+      },
+      footstep: {
+        sceneClass: 'scene-condo', label: 'ธรณีประตู', left: '👟', right: '✨', time: '07:16',
+        prompt: 'ก้าวแรกออกจากห้อง...',
+        choices: [
+          { icon: '⬅️', text: 'ก้าวเท้าซ้าย', value: 'left', trait: 'Intuition/Ritual', toast: 'ก้าวซ้ายเบาๆ เหมือนเปิดวันใหม่' },
+          { icon: '➡️', text: 'ก้าวเท้าขวา', value: 'right', trait: 'Si/Tradition', toast: 'ก้าวขวาเอาฤกษ์เอาชัยหน่อย' },
+          { icon: '🏃', text: 'ก้าวไปเลยไม่ได้คิด', value: 'auto', trait: 'Se/Spontaneous', toast: 'ไม่ทันคิดอะไรก็เดินออกมาแล้ว' }
+        ],
+        onSelect: (v) => { state.stepFoot = v; return 'neighbor'; }
+      },
+      neighbor: {
+        sceneClass: 'scene-hall', label: 'ทางเดินชั้นคอนโด', left: '🧑‍💼', right: '🚪', time: '07:18',
+        prompt: 'เพื่อนบ้านเดินสวนมาพอดี',
+        choices: [
+          { icon: '😊', text: 'ยิ้มทักทาย', value: 'greet', trait: 'Fe/E', toast: 'เพื่อนบ้านยิ้มตอบ ทำให้เช้านี้ดูอบอุ่นขึ้น' },
+          { icon: '🎧', text: 'พยักหน้า/เดินผ่าน', value: 'pass', trait: 'I/Fi', toast: 'คุณเก็บพลังงานไว้กับตัวเองเงียบๆ' }
+        ],
+        onSelect: (v) => { state.greetedNeighbor = (v === 'greet'); if (v === 'greet') state.karma += 1; return 'elevator_choice'; }
+      },
+      elevator_choice: {
+        sceneClass: 'scene-hall', label: 'โถงลิฟต์', left: '🛗', right: '🪜', time: '07:20',
+        prompt: 'จะลงไปข้างล่างทางไหน?',
+        choices: [
+          { icon: '🛗', text: 'รอลิฟต์', value: 'elevator', trait: 'Te/Efficient', toast: 'ประตูลิฟต์เปิดออกพอดี!' },
+          { icon: '🪜', text: 'เดินลงบันได', value: 'stairs', trait: 'Se/Fi', toast: 'เงียบสงบดี ได้ยืดเส้นยืดสายแต่เช้า' }
+        ],
+        onSelect: (v) => {
+          state.usedElevator = (v === 'elevator');
+          return v === 'elevator' ? 'elevator_full' : 'guard';
+        }
+      },
+      elevator_full: {
+        sceneClass: 'scene-hall', label: 'ในลิฟต์ (ชั้น 5)', left: '🛗', right: '😰', time: '07:22',
+        prompt: 'มีคนหน้าตาตื่น รีบมากจะขอขึ้น แต่ลิฟต์เต็ม!',
+        choices: [
+          { icon: '🤝', text: 'เสียสละลงให้เขา', value: 'give_up', trait: 'Fe/Altruism', toast: 'เขาไหว้ขอบคุณรัวๆ คุณรอรอบหน้าอีกนิด' },
+          { icon: '⏳', text: 'ยืนต่อในลิฟต์', value: 'stay', trait: 'Ti/Boundary', toast: 'คุณขยับชิดด้านใน แต่ลิฟต์ยังเต็มอยู่ดี' }
+        ],
+        onSelect: (v) => {
+          state.gaveUpElevator = (v === 'give_up');
+          if (v === 'give_up') { state.karma += 2; state.time = '07:28'; }
+          return 'guard';
+        }
+      },
+      guard: {
+        sceneClass: 'scene-street', label: 'หน้าคอนโด', left: '👮', right: '🏢', time: '07:30',
+        prompt: 'เดินผ่านป้อม รปภ. หน้าคอนโด',
+        choices: [
+          { icon: '🙏', text: 'ทักทาย/ยกมือไหว้', value: 'greet', trait: 'Fe/Si', toast: 'พี่ รปภ. ยิ้มกว้าง "ไปดีมาดีนะครับ!"' },
+          { icon: '💨', text: 'รีบเดินผ่านไปเลย', value: 'skip', trait: 'Te/Focused', toast: 'คุณรีบมุ่งหน้าไปปากซอย' }
+        ],
+        onSelect: (v) => { state.greetedGuard = (v === 'greet'); if (v === 'greet') state.karma += 1; return 'dog'; }
+      },
+      dog: {
+        sceneClass: 'scene-street', label: 'ปากซอย • ร้านปิ้งไก่', left: '🐕‍🦺', right: '🍢', time: '07:35',
+        prompt: 'เจอหมาผอมดูป่วยนอนอยู่ข้างทาง...',
+        choices: [
+          { icon: '🍢', text: 'ซื้อปิ้งไก่ให้เลย', value: 'buy_now', trait: 'Fe/Se/Action', toast: 'น้องหมากินอย่างเอร็ดอร่อย กระดิกหางให้ไม่หยุด!' },
+          { icon: '🌆', text: 'เดี๋ยวซื้อให้ตอนเย็น', value: 'later', trait: 'Ni/Future', toast: 'คุณจำจุดนี้ไว้ในใจ กะว่าจะแวะกลับมาดูตอนเย็น' },
+          { icon: '👀', text: 'มองสงสารแล้วเดินต่อ', value: 'pass', trait: 'Ti/Fi/Detached', toast: 'คุณถอนหายใจเบาๆ แล้วเดินมุ่งหน้าไปป้ายรถเมล์' }
+        ],
+        onSelect: (v) => {
+          state.dogAction = v;
+          if (v === 'buy_now') state.karma += 3;
+          return 'END';
+        }
+      }
+    };
+
+    function renderStep(stepId) {
+      currentStepId = stepId;
+      const step = steps[stepId];
+      state.time = step.time || state.time;
+      updateBadges();
+
+      const stage = document.getElementById('sceneStage');
+      stage.className = 'scene-stage ' + step.sceneClass;
+      document.getElementById('sceneLabel').textContent = step.label;
+      document.getElementById('propLeft').textContent = step.left;
+      document.getElementById('propRight').textContent = step.right;
+      document.getElementById('promptText').textContent = step.prompt;
+
+      const grid = document.getElementById('choicesGrid');
+      grid.innerHTML = '';
+      stepStartTime = Date.now();
+
+      step.choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-card';
+        btn.innerHTML = `<div class="choice-icon">${ch.icon}</div><div class="choice-title">${ch.text}</div>`;
+        btn.onclick = () => {
+          const rt = Date.now() - stepStartTime;
+          state.logs.push({
+            step: stepId,
+            choice: ch.value,
+            label: ch.text,
+            trait_hint: ch.trait,
+            response_time_ms: rt
+          });
+          document.getElementById('feedbackToast').textContent = ch.toast;
+          const next = step.onSelect(ch.value);
+          updateBadges();
+          if (next === 'END') {
+            setTimeout(showSummary, 650);
+          } else {
+            setTimeout(() => renderStep(next), 550);
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function showSummary() {
+      showScreen('screen-summary');
+      const dogDesc = state.dogAction === 'buy_now'
+        ? 'น้องหมาจำกลิ่นคุณได้แม่น! (ตอนเย็นอาจมีเซอร์ไพรส์)'
+        : state.dogAction === 'later'
+          ? 'คุณตั้งใจจะกลับมาหาน้องหมาตอนเย็น'
+          : 'คุณเดินผ่านน้องหมาไปแบบเงียบๆ';
+
+      document.getElementById('summaryText').innerHTML = `
+        <strong>${state.profile.name}</strong> (${state.profile.petEmoji} อยู่กับ${state.profile.pet})<br/>
+        • ร่ม: ${state.hasUmbrella ? 'หยิบติดมือมาด้วย ☂️' : 'ไม่ได้หยิบมา'}<br/>
+        • การก้าวออกจากห้อง: ${state.stepFoot === 'left' ? 'เท้าซ้าย' : state.stepFoot === 'right' ? 'เท้าขวา' : 'เดินออกไปเลย'}<br/>
+        • เพื่อนบ้าน/รปภ.: ${state.greetedNeighbor ? 'ทักทายเพื่อนบ้าน' : 'เดินผ่านเพื่อนบ้าน'} / ${state.greetedGuard ? 'ไหว้ รปภ.' : 'เดินผ่าน รปภ.'}<br/>
+        • ลิฟต์: ${state.usedElevator ? (state.gaveUpElevator ? 'เสียสละลงให้คนรีบ' : 'ยืนต่อในลิฟต์') : 'เดินลงบันไดหนีไฟ'}<br/>
+        • น้องหมาหน้าคอนโด: ${dogDesc}<br/>
+        • <strong>Karma Score:</strong> ${state.karma}
+      `;
+
+      const payload = {
+        profile: state.profile,
+        flags: {
+          hasUmbrella: state.hasUmbrella,
+          stepFoot: state.stepFoot,
+          greetedNeighbor: state.greetedNeighbor,
+          usedElevator: state.usedElevator,
+          gaveUpElevator: state.gaveUpElevator,
+          greetedGuard: state.greetedGuard,
+          dogAction: state.dogAction,
+          karma: state.karma
+        },
+        behavior_log: state.logs
+      };
+      document.getElementById('jsonOutput').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    document.getElementById('btnStart').onclick = () => {
+      state.logs = [];
+      state.karma = 0;
+      state.hasUmbrella = false;
+      state.dogAction = null;
+      showScreen('screen-play');
+      renderStep('umbrella');
+    };
+
+    document.getElementById('btnCopyJson').onclick = () => {
+      navigator.clipboard.writeText(document.getElementById('jsonOutput').textContent);
+      document.getElementById('btnCopyJson').textContent = '✅ คัดลอกแล้ว!';
+      setTimeout(() => document.getElementById('btnCopyJson').textContent = '📋 คัดลอก JSON', 1500);
+    };
+
+    document.getElementById('btnRestart').onclick = () => showScreen('screen-create');
+  </script>
 </body>
 </html>
