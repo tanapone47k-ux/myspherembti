@@ -3,669 +3,1653 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MySphere — 2D Life Sim (ซอย 4.5)</title>
+  <title>MySphere · ซอย 4.5 (กรุงเทพฯ ยามเย็น)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #181412;
-      --card: #28211d;
-      --accent: #f4a261;
-      --accent-2: #e9c46a;
-      --text: #f7efe5;
-      --muted: #b9a899;
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #141016;
       font-family: 'IBM Plex Sans Thai', sans-serif;
-      background: radial-gradient(circle at top, #352922 0%, #120f0d 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 10px;
-      overflow: hidden;
+      user-select: none;
     }
-    .app {
-      width: 100%;
-      max-width: 520px;
-      background: var(--card);
-      border-radius: 22px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-      border: 1px solid rgba(244,162,97,0.2);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      max-height: 96vh;
-    }
-    .topbar {
-      padding: 10px 14px;
-      background: rgba(0,0,0,0.3);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .brand { color: var(--accent-2); font-weight: 700; }
-    .badges { display: flex; gap: 6px; font-size: 12px; }
-    .badge { background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 999px; }
-
-    .screen { display: none; flex-direction: column; padding: 16px; gap: 12px; overflow-y: auto; }
-    .screen.active { display: flex; }
-
-    /* Creator */
-    .preview-box {
-      background: linear-gradient(180deg, #4b3a30 0%, #2a211c 100%);
-      border-radius: 16px;
-      height: 130px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12.5px; color: var(--muted); }
-    input[type="text"], select {
-      width: 100%; background: #1a1512; border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text); padding: 9px 12px; border-radius: 10px; font-family: inherit; font-size: 14px;
-    }
-    .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .chip-row.four { grid-template-columns: repeat(4, 1fr); }
-    .chip {
-      background: #1a1512; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 12.5px; cursor: pointer;
-    }
-    .chip.selected { background: rgba(244,162,97,0.22); border-color: var(--accent); color: var(--accent-2); }
-    .swatches { display: flex; gap: 8px; }
-    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-    .swatch.selected { border-color: #fff; transform: scale(1.1); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #e76f51);
-      color: #fff; border: none; padding: 13px; border-radius: 12px;
-      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-    }
-
-    /* Game Screen */
-    #screen-game { padding: 0; gap: 0; position: relative; }
     canvas {
-      display: block;
-      width: 100%;
-      height: 460px;
-      background: #1d1815;
-      touch-action: none;
+      display: block; width: 100%; height: 100%;
+      touch-action: none; cursor: pointer;
     }
-    .hud-bottom {
-      padding: 10px 14px;
-      background: #1a1512;
-      font-size: 12.5px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid rgba(255,255,255,0.08);
+    .glass-panel {
+      background: rgba(28, 22, 34, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 220, 175, 0.18);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-
-    /* Modal Popup */
-    .modal-backdrop {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.62);
-      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 20;
+    .glass-pill {
+      background: rgba(22, 18, 28, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 165, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 380px; background: #2c241f;
-      border-radius: 20px; padding: 18px; border: 1px solid rgba(244,162,97,0.35);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6); text-align: center;
-    }
-    .modal h3 { margin: 0 0 12px; font-size: 17px; color: var(--text); }
-    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .choice-btn {
-      background: #3a3029; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px; padding: 12px 8px; color: var(--text);
-      font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      background: rgba(255, 240, 220, 0.06);
+      border: 1px solid rgba(255, 215, 170, 0.16);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .choice-btn:hover { border-color: var(--accent); }
-    .choice-btn .icon { font-size: 26px; }
-    .choice-btn .txt { font-size: 13px; }
-
-    .toast {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(20,16,14,0.9); color: var(--accent-2);
-      padding: 6px 14px; border-radius: 999px; font-size: 12.5px;
-      border: 1px solid rgba(244,162,97,0.3); opacity: 0; transition: opacity 0.25s ease;
-      pointer-events: none; z-index: 15; white-space: nowrap;
+    .choice-btn:hover {
+      background: rgba(255, 195, 120, 0.16);
+      border-color: rgba(255, 205, 130, 0.48);
+      transform: translateY(-2px);
     }
-    .toast.show { opacity: 1; }
-
-    /* Summary */
-    .summary-card {
-      background: #1a1512; border-radius: 14px; padding: 12px;
-      border: 1px solid rgba(244,162,97,0.2); font-size: 13px; line-height: 1.6;
+    .choice-btn:active { transform: translateY(0px) scale(0.99); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    pre {
-      background: #110d0b; color: #e9c46a; padding: 10px; border-radius: 10px;
-      font-size: 10.5px; overflow-x: auto; max-height: 165px; margin: 0;
+    .animate-fade-up { animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(255, 195, 110, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(255, 195, 110, 0.55); }
     }
-    .row-btns { display: flex; gap: 8px; }
-    .btn-ghost {
-      flex: 1; background: rgba(255,255,255,0.08); color: var(--text);
-      border: none; padding: 11px; border-radius: 12px; font-family: inherit; cursor: pointer;
-    }
+    .pulse-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+    /* Custom scrollbar for modal */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 210, 160, 0.25); border-radius: 99px; }
   </style>
 </head>
-<body>
-  <div class="app">
-    <div class="topbar">
-      <div class="brand">MySphere • ซอย 4.5 (2D)</div>
-      <div class="badges">
-        <span class="badge" id="zoneBadge">ห้องคอนโด</span>
-        <span class="badge" id="timeBadge">07:15</span>
-        <span class="badge" id="itemBadge">🎒</span>
+<body class="text-amber-50">
+  <!-- Fullscreen Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top-Left Minimal HUD -->
+  <div class="fixed top-4 left-4 right-4 flex flex-wrap items-start justify-between gap-3 pointer-events-none z-20">
+    <div class="glass-pill rounded-2xl px-4 py-2.5 pointer-events-auto flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300/30 to-orange-500/30 border border-amber-200/30 flex items-center justify-center text-lg shadow-inner">
+        🐈
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-semibold tracking-wide text-amber-100 leading-none">MySphere · ซอย 4.5</h1>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200">Preview</span>
+        </div>
+        <p id="progressText" class="text-[11px] sm:text-xs text-amber-200/75 mt-1">สำรวจแล้ว 0/4 จุด · เดินเล่นตามสบาย</p>
       </div>
     </div>
 
-    <!-- SCREEN 1: CHARACTER CREATOR -->
-    <div class="screen active" id="screen-create">
-      <div class="preview-box">
-        <canvas id="previewCanvas" width="140" height="90" style="width:140px;height:90px;background:transparent;"></canvas>
-        <div id="previewName" style="font-size:12.5px;color:var(--accent-2);font-weight:600;">นักเดินทาง</div>
-      </div>
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <!-- Lighting / Time Toggle -->
+      <button id="timeToggleBtn" class="glass-pill hover:bg-amber-200/10 transition rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-center gap-2 cursor-pointer">
+        <span id="timeIcon">🌇</span>
+        <span id="timeLabel">ยามเย็น</span>
+      </button>
 
-      <div class="field">
-        <label>ชื่อของคุณ</label>
-        <input type="text" id="inputName" placeholder="เช่น มีน, ซัน, ต้น..." maxlength="18" />
-      </div>
-
-      <div class="field">
-        <label>เพศ / สไตล์ตัวละคร</label>
-        <div class="chip-row" id="genderChoices">
-          <div class="chip selected" data-gender="male">👦 ชาย</div>
-          <div class="chip" data-gender="female">👧 หญิง</div>
-          <div class="chip" data-gender="nb">🧑 ไม่ระบุ</div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>สีผม</label>
-        <div class="swatches" id="hairSwatches"></div>
-      </div>
-
-      <div class="field">
-        <label>ชุดวันนี้</label>
-        <div class="swatches" id="shirtSwatches"></div>
-      </div>
-
-      <div class="field">
-        <label>สัตว์เลี้ยงในห้อง</label>
-        <div class="chip-row four" id="petChoices">
-          <div class="chip selected" data-pet="🐈" data-label="แมว">🐈 แมว</div>
-          <div class="chip" data-pet="🐕" data-label="หมา">🐕 หมา</div>
-          <div class="chip" data-pet="🐟" data-label="ปลา">🐟 ปลา</div>
-          <div class="chip" data-pet="🪴" data-label="ต้นไม้">🪴 ต้นไม้</div>
-        </div>
-      </div>
-
-      <button class="btn-primary" id="btnStart">เข้าสู่โลก 2D →</button>
+      <!-- Summary Button (appears prominently once >= 1 or pulses at 4/4) -->
+      <button id="summaryBtn" class="glass-pill hover:bg-amber-400/25 transition rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium text-amber-100 flex items-center gap-2 cursor-pointer opacity-55">
+        <span>✨</span>
+        <span>สรุปการเดินทาง</span>
+      </button>
     </div>
+  </div>
 
-    <!-- SCREEN 2: 2D WALKABLE GAME -->
-    <div class="screen" id="screen-game">
-      <div class="toast" id="toast">แตะพื้น หรือใช้ WASD / ลูกศรเพื่อเดิน</div>
-      <canvas id="gameCanvas" width="520" height="460"></canvas>
-      <div class="hud-bottom">
-        <span id="hintText">เดินไปที่ประตูหรือของที่มีแสงกระพริบ</span>
-        <span id="karmaBadge">Karma: 0</span>
+  <!-- Bottom Subtle Control Hint -->
+  <div id="hintBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 transition-opacity duration-500">
+    <div class="glass-pill rounded-full px-4 py-1.5 text-[11px] sm:text-xs text-amber-100/80 whitespace-nowrap flex items-center gap-2">
+      <span>กด <strong>WASD / ลูกศร</strong> หรือ <strong>คลิก/แตะ</strong> เพื่อเดิน</span>
+      <span class="opacity-40">•</span>
+      <span>กด <strong>E</strong> หรือแตะจุดเรืองแสงเพื่อสำรวจ</span>
+    </div>
+  </div>
+
+  <!-- Interaction Prompt Floating Button (for easy mobile/mouse tap) -->
+  <div id="interactFloatingBtn" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-20 hidden">
+    <button class="pulse-glow bg-gradient-to-r from-amber-500/90 to-orange-500/90 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-semibold rounded-full px-5 py-2 text-xs sm:text-sm shadow-xl flex items-center gap-2 border border-amber-100/60 transition active:scale-95 cursor-pointer">
+      <span id="interactIcon">✦</span>
+      <span id="interactLabel">สำรวจ [E]</span>
+    </button>
+  </div>
+
+  <!-- Narrative Choice Modal (Frosted Glass) -->
+  <div id="choiceModal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-[3px]">
+    <div class="glass-panel animate-fade-up w-full max-w-lg rounded-3xl p-5 sm:p-6 text-amber-50 relative overflow-hidden">
+      <div class="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="modalEmoji" class="w-10 h-10 rounded-2xl bg-amber-400/15 border border-amber-200/25 flex items-center justify-center text-xl">🏮</div>
+          <div>
+            <p id="modalTitle" class="text-xs font-medium tracking-wide text-amber-300/85">ชื่อสถานที่</p>
+            <h2 id="modalNarrative" class="text-lg sm:text-xl font-semibold text-amber-50 leading-snug mt-0.5">คำถามสั้นๆ...</h2>
+          </div>
+        </div>
+        <button id="closeChoiceModal" class="w-8 h-8 rounded-full hover:bg-white/10 text-amber-200/70 hover:text-amber-100 flex items-center justify-center transition cursor-pointer" title="ปิด">✕</button>
+      </div>
+      <div id="choicesContainer" class="grid grid-cols-2 gap-3 mt-4"></div>
+    </div>
+  </div>
+
+  <!-- MySphere Result Mirror Modal -->
+  <div id="resultModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="glass-panel animate-fade-up w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-7 text-amber-50 relative">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <p class="text-[11px] tracking-widest uppercase text-amber-300/80">MySphere · กระจกสะท้อนตัวตน</p>
+          <h2 id="resultTypeTitle" class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-200 to-rose-200 mt-0.5">
+            INFJ
+          </h2>
+          <p id="resultSubtitle" class="text-xs sm:text-sm text-amber-200/80 mt-0.5">ผู้ถักทอความเข้าใจในยามพลบค่ำ</p>
+        </div>
+        <button id="closeResultModal" class="w-9 h-9 rounded-full hover:bg-white/10 text-amber-200/75 hover:text-amber-100 flex items-center justify-center transition cursor-pointer">✕</button>
       </div>
 
-      <div class="modal-backdrop" id="modalBackdrop">
-        <div class="modal">
-          <h3 id="modalTitle">...</h3>
-          <div class="choices-grid" id="modalChoices"></div>
+      <div id="resultMetaphorBox" class="rounded-2xl bg-amber-300/10 border border-amber-200/20 p-4 mb-4">
+        <p class="text-[11px] text-amber-300/90 font-medium mb-1">ภาพเปรียบเปรยของหัวใจคุณ</p>
+        <p id="resultMetaphor" class="text-sm leading-relaxed text-amber-50/95 font-light italic"></p>
+      </div>
+
+      <p id="resultDescription" class="text-sm leading-relaxed text-amber-50/85 font-light mb-5"></p>
+
+      <!-- Cognitive Function Mini Chart -->
+      <div class="mb-5">
+        <p class="text-xs font-medium text-amber-200/90 mb-2.5">ร่องรอยการทำงานของความคิด (จาก Behavior Log)</p>
+        <div id="functionBars" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Collapsible JSON Behavior Log for Gemini API -->
+      <div class="rounded-2xl bg-black/35 border border-amber-200/15 overflow-hidden mb-5">
+        <button id="toggleJsonBtn" class="w-full px-4 py-2.5 flex items-center justify-between text-xs text-amber-200/90 hover:bg-white/5 transition cursor-pointer">
+          <span>{ } ดู Behavior Log (JSON สำหรับส่งให้ Gemini API ครั้งเดียว)</span>
+          <span id="jsonChevron">▼</span>
+        </button>
+        <div id="jsonPanel" class="hidden border-t border-amber-200/10 p-3">
+          <div class="flex justify-end mb-2">
+            <button id="copyJsonBtn" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/25 text-amber-100 transition cursor-pointer">
+              คัดลอก JSON
+            </button>
+          </div>
+          <pre id="jsonOutput" class="text-[11px] leading-relaxed text-emerald-200/90 overflow-x-auto whitespace-pre-wrap break-words font-mono"></pre>
         </div>
       </div>
-    </div>
 
-    <!-- SCREEN 3: SUMMARY -->
-    <div class="screen" id="screen-summary">
-      <h2 id="endingTitle" style="margin:0;">กลับถึงห้องแล้ว 🌙</h2>
-      <div class="summary-card" id="summaryText"></div>
-      <pre id="jsonOutput"></pre>
-      <div class="row-btns">
-        <button class="btn-ghost" id="btnCopy">📋 คัดลอก JSON</button>
-        <button class="btn-primary" style="flex:1;" id="btnRestart">🔄 เล่นอีกครั้ง</button>
+      <div class="flex flex-wrap items-center justify-end gap-2.5">
+        <button id="continueWalkBtn" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm text-amber-100/85 hover:bg-white/10 border border-amber-200/20 transition cursor-pointer">
+          กลับไปเดินเล่นต่อ
+        </button>
+        <button id="resetGameBtn" class="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-stone-950 shadow-lg transition cursor-pointer">
+          เดินเล่นใหม่อีกครั้ง
+        </button>
       </div>
     </div>
   </div>
 
-  <script>
-    const hairColors = ['#2b211c', '#6f4e37', '#b07d62', '#e9c46a', '#4a4e69', '#9b2226'];
-    const shirtColors = ['#457b9d', '#2a9d8f', '#e76f51', '#6d597a', '#3a3f4b', '#e9c46a'];
+  <!-- Toast Message -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="glass-pill rounded-full px-4 py-2 text-xs text-amber-100 shadow-xl"></div>
+  </div>
 
-    const state = {
-      profile: { name: 'นักเดินทาง', gender: 'male', hair: hairColors[0], shirt: shirtColors[0], pet: 'แมว', petEmoji: '🐈' },
-      zone: 'condo',
-      time: '07:15',
-      hasUmbrella: false,
-      greetedNeighbor: false,
-      gaveUpElevator: false,
-      dogAction: null,
-      transit: null,
-      rainAction: null,
-      ghostOutcome: null,
-      karma: 0,
-      doneEvents: {},
-      logs: []
+  <script>
+    // =========================================================
+    // 1. Canvas & World Configuration
+    // =========================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const WORLD_WIDTH = 1920;
+    const WORLD_HEIGHT = 760;
+    const WALK_MIN_Y = 470;
+    const WALK_MAX_Y = 665;
+    const WALK_MIN_X = 95;
+    const WALK_MAX_X = WORLD_WIDTH - 95;
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Time/Lighting Modes
+    const TIME_MODES = [
+      { id: 'sunset', label: 'ยามเย็น', icon: '🌇', skyTop: '#3e2c4e', skyMid: '#9a5458', skyBot: '#f09e65', ambientAlpha: 0.08, ambientColor: '#ff9d5c', lampPower: 0.55, shaftAlpha: 0.16, starAlpha: 0.08 },
+      { id: 'twilight', label: 'พลบค่ำ', icon: '🌆', skyTop: '#1c1d3d', skyMid: '#4c3562', skyBot: '#b3626b', ambientAlpha: 0.24, ambientColor: '#2d1c47', lampPower: 0.88, shaftAlpha: 0.06, starAlpha: 0.45 },
+      { id: 'night', label: 'กลางคืน', icon: '🌙', skyTop: '#0d1024', skyMid: '#181c38', skyBot: '#2d2642', ambientAlpha: 0.38, ambientColor: '#0e1028', lampPower: 1.0, shaftAlpha: 0.0, starAlpha: 0.9 }
+    ];
+    let timeModeIndex = 0;
+
+    // =========================================================
+    // 2. Story Landmarks & MBTI Behavior Log Data
+    // =========================================================
+    const LANDMARKS = [
+      {
+        id: 'thai_tea_cart',
+        name: 'รถเข็นชาไทย',
+        emoji: '🧋',
+        x: 280,
+        y: 475,
+        radius: 105,
+        narrative: 'สั่งแบบไหนดี?',
+        choices: [
+          {
+            id: 'tea_si_ti',
+            icon: '🧊',
+            text: 'หวานน้อยสูตรเดิม',
+            weights: { Si: 2.0, Ti: 1.0 },
+            tag: 'familiar_precision'
+          },
+          {
+            id: 'tea_ne',
+            icon: '✨',
+            text: 'เมนูแปลกใหม่',
+            weights: { Ne: 2.6, Se: 0.5 },
+            tag: 'novelty'
+          },
+          {
+            id: 'tea_fe',
+            icon: '💬',
+            text: 'คุยกับแม่ค้า',
+            weights: { Fe: 2.6, Si: 0.4 },
+            tag: 'social_warmth'
+          },
+          {
+            id: 'tea_fi_ni',
+            icon: '🎧',
+            text: 'รับแล้วเดินเลย',
+            weights: { Fi: 1.8, Ni: 1.2 },
+            tag: 'solitude'
+          }
+        ]
+      },
+      {
+        id: 'spirit_house',
+        name: 'ศาลพระภูมิ & แมวส้ม',
+        emoji: '🐈',
+        x: 760,
+        y: 475,
+        radius: 115,
+        narrative: 'แมวหายไปในศาล...',
+        choices: [
+          {
+            id: 'cat_se',
+            icon: '👀',
+            text: 'ชะโงกดู',
+            weights: { Se: 2.6, Ti: 0.4 },
+            tag: 'direct_observe'
+          },
+          {
+            id: 'cat_si_fe',
+            icon: '🙏',
+            text: 'ยกมือไหว้',
+            weights: { Si: 1.8, Fe: 1.2 },
+            tag: 'tradition_respect'
+          },
+          {
+            id: 'cat_ni',
+            icon: '💭',
+            text: 'รู้สึกแปลกๆ',
+            weights: { Ni: 2.8, Fi: 0.4 },
+            tag: 'intuition'
+          },
+          {
+            id: 'cat_ti_fi',
+            icon: '🚶',
+            text: 'เดินผ่านเงียบๆ',
+            weights: { Ti: 1.6, Fi: 1.4 },
+            tag: 'detached_calm'
+          }
+        ]
+      },
+      {
+        id: 'shophouse_ghost',
+        name: 'เงาผีข้างเสาไฟ',
+        emoji: '👻',
+        x: 1245,
+        y: 475,
+        radius: 115,
+        narrative: 'มีเงายืนอยู่...',
+        choices: [
+          {
+            id: 'ghost_te_ti',
+            icon: '🔦',
+            text: 'ส่องไฟเช็ก',
+            weights: { Te: 1.8, Ti: 1.4 },
+            tag: 'verify_logic'
+          },
+          {
+            id: 'ghost_fi',
+            icon: '💗',
+            text: 'แอบสงสาร',
+            weights: { Fi: 2.7, Ni: 0.4 },
+            tag: 'empathy_inner'
+          },
+          {
+            id: 'ghost_fe',
+            icon: '👀',
+            text: 'ดูว่าคนอื่นเห็นไหม',
+            weights: { Fe: 2.5, Se: 0.5 },
+            tag: 'social_check'
+          },
+          {
+            id: 'ghost_ni_se',
+            icon: '😌',
+            text: 'นิ่งๆ รับรู้',
+            weights: { Ni: 1.8, Se: 1.2 },
+            tag: 'calm_acceptance'
+          }
+        ]
+      },
+      {
+        id: 'bus_stop',
+        name: 'ป้ายรถเมล์',
+        emoji: '🚏',
+        x: 1655,
+        y: 475,
+        radius: 110,
+        narrative: 'รถยังไม่มา...',
+        choices: [
+          {
+            id: 'bus_ni_ne',
+            icon: '☁️',
+            text: 'เหม่อมองฟ้า',
+            weights: { Ni: 1.8, Ne: 1.4 },
+            tag: 'daydream'
+          },
+          {
+            id: 'bus_te_si',
+            icon: '📱',
+            text: 'เช็กเวลาเดินรถ',
+            weights: { Te: 1.9, Si: 1.3 },
+            tag: 'schedule'
+          },
+          {
+            id: 'bus_se_fi',
+            icon: '🪑',
+            text: 'นั่งพักเฉยๆ',
+            weights: { Se: 1.8, Fi: 1.4 },
+            tag: 'grounding'
+          },
+          {
+            id: 'bus_ne_ti',
+            icon: '✏️',
+            text: 'จดไอเดียที่ผุดมา',
+            weights: { Ne: 1.8, Ti: 1.4 },
+            tag: 'ideation'
+          }
+        ]
+      }
+    ];
+
+    // Behavior Log
+    const behaviorLog = {
+      session_id: 'mysphere-soi45-' + Math.random().toString(36).slice(2, 8),
+      started_at: new Date().toISOString(),
+      scene: 'Bangkok Soi 4.5 (Golden Hour -> Twilight)',
+      decisions: [],
+      ambient_changes: 0
+    };
+    const exploredMap = new Map(); // landmarkId -> choiceObj
+
+    // =========================================================
+    // 3. Player, Cat, Ghost, Particles State
+    // =========================================================
+    const player = {
+      x: 155,
+      y: 555,
+      targetX: null,
+      targetY: null,
+      vx: 0,
+      vy: 0,
+      speed: 225,
+      facing: 1, // 1 right, -1 left
+      walkCycle: 0,
+      moving: false
     };
 
-    // Creator Preview
-    const pCanvas = document.getElementById('previewCanvas');
-    const pCtx = pCanvas.getContext('2d');
-    function drawCharacter(ctx, x, y, profile, t = 0, facing = 1, walking = false, umbrella = false) {
-      const bob = walking ? Math.abs(Math.sin(t * 10)) * 4 : Math.sin(t * 3) * 1.5;
-      ctx.save();
-      ctx.translate(x, y);
+    let cameraX = 0;
+    const keys = {};
+    let activeLandmark = null;
+    let isModalOpen = false;
+    let gameTime = 0;
+    let modalOpenedAt = 0;
+    // Cute Orange Cat state near the Spirit House
+    const cat = {
+      x: 685,
+      y: 510,
+      homeX: 685,
+      targetX: 750,
+      state: 'walking', // walking, pausing, vanishing, hidden
+      timer: 0,
+      alpha: 1,
+      facing: 1
+    };
 
-      // Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
-      ctx.beginPath();
-      ctx.ellipse(0, 18, 13, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // Friendly translucent Ghost near shophouse utility pole
+    const ghost = {
+      x: 1255,
+      y: 445,
+      alpha: 0,
+      phase: 0,
+      visibleTimer: 0
+    };
 
-      // Legs
-      const legSwing = walking ? Math.sin(t * 10) * 5 : 0;
-      ctx.fillStyle = '#2b2d42';
-      ctx.fillRect(-7, 6 + legSwing * 0.4, 5, 11);
-      ctx.fillRect(2, 6 - legSwing * 0.4, 5, 11);
+    // Particles (dust motes, incense smoke, tea steam, magic sparkles)
+    const dustMotes = Array.from({ length: 48 }, () => ({
+      x: Math.random() * WORLD_WIDTH,
+      y: 120 + Math.random() * 540,
+      r: 1 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -4 - Math.random() * 10,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() > 0.35 ? '#ffd89b' : '#fff4d9'
+    }));
 
-      // Body (Shirt / Dress slightly wider for female)
-      ctx.fillStyle = profile.shirt;
-      if (profile.gender === 'female') {
-        ctx.beginPath();
-        ctx.moveTo(-10, -8 - bob);
-        ctx.lineTo(10, -8 - bob);
-        ctx.lineTo(13, 10 - bob);
-        ctx.lineTo(-13, 10 - bob);
-        ctx.closePath();
-        ctx.fill();
+    const smokeParticles = [];
+    const steamParticles = [];
+    const sparkleParticles = [];
+
+    function spawnSparkles(x, y, count = 14, color = '#ffe59c') {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 18 + Math.random() * 48;
+        sparkleParticles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 20,
+          life: 1,
+          decay: 0.7 + Math.random() * 0.8,
+          r: 1.5 + Math.random() * 2.5,
+          color
+        });
+      }
+    }
+
+    // =========================================================
+    // 4. Input Handling (Keyboard + Click/Tap to Walk)
+    // =========================================================
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === 'e' && !isModalOpen && activeLandmark) {
+        openLandmarkModal(activeLandmark);
+      }
+      if (e.key === 'Escape' && isModalOpen) {
+        closeAllModals();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function handleCanvasPointer(clientX, clientY) {
+      if (isModalOpen) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      const scale = viewH / WORLD_HEIGHT;
+      const wx = cameraX + sx / scale;
+      const wy = sy / scale;
+
+      // If clicking directly near a landmark while close enough, open it
+      for (const lm of LANDMARKS) {
+        const distClick = Math.hypot(wx - lm.x, wy - (lm.y - 45));
+        const distPlayer = Math.hypot(player.x - lm.x, player.y - lm.y);
+        if (distClick < 95 && distPlayer < lm.radius + 45) {
+          openLandmarkModal(lm);
+          return;
+        }
+      }
+
+      player.targetX = Math.max(WALK_MIN_X, Math.min(WALK_MAX_X, wx));
+      player.targetY = Math.max(WALK_MIN_Y, Math.min(WALK_MAX_Y, wy));
+      spawnSparkles(player.targetX, player.targetY, 5, '#ffdca3');
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      handleCanvasPointer(e.clientX, e.clientY);
+    });
+
+    // =========================================================
+    // 5. UI Elements & Logic
+    // =========================================================
+    const progressText = document.getElementById('progressText');
+    const timeToggleBtn = document.getElementById('timeToggleBtn');
+    const timeIcon = document.getElementById('timeIcon');
+    const timeLabel = document.getElementById('timeLabel');
+    const summaryBtn = document.getElementById('summaryBtn');
+    const interactFloatingBtn = document.getElementById('interactFloatingBtn');
+    const interactIcon = document.getElementById('interactIcon');
+    const interactLabel = document.getElementById('interactLabel');
+    const choiceModal = document.getElementById('choiceModal');
+    const modalEmoji = document.getElementById('modalEmoji');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalNarrative = document.getElementById('modalNarrative');
+    const choicesContainer = document.getElementById('choicesContainer');
+    const resultModal = document.getElementById('resultModal');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.firstElementChild.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.add('hidden'), 2300);
+    }
+
+    function updateHud() {
+      const count = exploredMap.size;
+      if (count === 0) {
+        progressText.textContent = 'สำรวจแล้ว 0/4 จุด · เดินเล่นตามสบาย';
+      } else if (count < 4) {
+        progressText.textContent = `สำรวจแล้ว ${count}/4 จุด · ค่อยๆ ซึมซับบรรยากาศ`;
       } else {
-        ctx.beginPath();
-        ctx.roundRect(-11, -9 - bob, 22, 18, 6);
-        ctx.fill();
+        progressText.textContent = 'สำรวจครบ 4/4 จุดแล้ว · กดดูสรุปได้เลย ✨';
       }
 
-      // Head
-      ctx.fillStyle = '#f6d5b8';
-      ctx.beginPath();
-      ctx.arc(0, -19 - bob, 12, 0, Math.PI * 2);
-      ctx.fill();
+      if (count >= 1) {
+        summaryBtn.classList.remove('opacity-55');
+      } else {
+        summaryBtn.classList.add('opacity-55');
+      }
+      if (count >= 3) {
+        summaryBtn.classList.add('pulse-glow');
+      } else {
+        summaryBtn.classList.remove('pulse-glow');
+      }
+    }
 
-      // Hair by gender
-      ctx.fillStyle = profile.hair;
-      ctx.beginPath();
-      ctx.arc(0, -21 - bob, 12.5, Math.PI, Math.PI * 2);
-      ctx.fill();
-      if (profile.gender === 'female') {
-        ctx.fillRect(-12.5, -21 - bob, 5, 16);
-        ctx.fillRect(7.5, -21 - bob, 5, 16);
-      } else if (profile.gender === 'nb') {
-        ctx.fillRect(-12, -21 - bob, 4, 10);
-        ctx.fillRect(8, -21 - bob, 4, 10);
+    timeToggleBtn.addEventListener('click', () => {
+      timeModeIndex = (timeModeIndex + 1) % TIME_MODES.length;
+      const mode = TIME_MODES[timeModeIndex];
+      timeIcon.textContent = mode.icon;
+      timeLabel.textContent = mode.label;
+      behaviorLog.ambient_changes += 1;
+    });
+
+    interactFloatingBtn.querySelector('button').addEventListener('click', () => {
+      if (activeLandmark && !isModalOpen) openLandmarkModal(activeLandmark);
+    });
+
+    function openLandmarkModal(lm) {
+      isModalOpen = true;
+      modalOpenedAt = performance.now();
+      player.targetX = null;
+      player.targetY = null;
+      modalEmoji.textContent = lm.emoji;
+      modalTitle.textContent = lm.name;
+      modalNarrative.textContent = lm.narrative;
+      choicesContainer.innerHTML = '';
+
+      const prevChoice = exploredMap.get(lm.id);
+      lm.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        const isSelected = prevChoice && prevChoice.id === choice.id;
+        btn.className = `choice-btn flex flex-col items-center justify-center text-center rounded-2xl px-3 py-5 gap-2.5 cursor-pointer ${isSelected ? 'ring-2 ring-amber-300/80 bg-amber-400/20' : ''}`;
+        btn.innerHTML = `
+          <span class="text-4xl sm:text-5xl drop-shadow-md select-none">${choice.icon || '✦'}</span>
+          <span class="text-xs sm:text-sm font-medium text-amber-50 leading-tight">${choice.text}</span>
+        `;
+        btn.addEventListener('click', () => selectChoice(lm, choice));
+        choicesContainer.appendChild(btn);
+      });
+
+      choiceModal.classList.remove('hidden');
+      choiceModal.classList.add('flex');
+    }
+
+    function selectChoice(lm, choice) {
+      const responseTimeMs = Math.max(0, Math.round(performance.now() - modalOpenedAt));
+      exploredMap.set(lm.id, choice);
+      // Update behavior log (replace previous choice for same landmark if revisited)
+      const idx = behaviorLog.decisions.findIndex((d) => d.landmark_id === lm.id);
+      const entry = {
+        landmark_id: lm.id,
+        landmark_name: lm.name,
+        choice_id: choice.id,
+        choice_text: choice.text,
+        subtle_tag: choice.tag,
+        response_time_ms: responseTimeMs,
+        signal_weights: choice.weights,
+        time_of_day: TIME_MODES[timeModeIndex].id
+      };
+      if (idx >= 0) behaviorLog.decisions[idx] = entry;
+      else behaviorLog.decisions.push(entry);
+
+      spawnSparkles(lm.x, lm.y - 30, 18, '#ffd98a');
+      updateHud();
+      closeAllModals();
+
+      if (exploredMap.size === 4) {
+        showToast('สำรวจครบทั้งซอยแล้ว กด "สรุปการเดินทาง" เพื่อส่องกระจกใจได้เลย ✨');
+      } else {
+        showToast(`บันทึกความทรงจำที่ "${lm.name}" แล้ว`);
+      }
+    }
+
+    function closeAllModals() {
+      isModalOpen = false;
+      choiceModal.classList.add('hidden');
+      choiceModal.classList.remove('flex');
+      resultModal.classList.add('hidden');
+      resultModal.classList.remove('flex');
+    }
+
+    document.getElementById('closeChoiceModal').addEventListener('click', closeAllModals);
+    document.getElementById('closeResultModal').addEventListener('click', closeAllModals);
+    document.getElementById('continueWalkBtn').addEventListener('click', closeAllModals);
+
+    summaryBtn.addEventListener('click', () => {
+      if (exploredMap.size === 0) {
+        showToast('ลองเดินสำรวจในซอยอย่างน้อย 1 จุดก่อนนะครับ');
+        return;
+      }
+      openResultModal();
+    });
+
+    // =========================================================
+    // 6. Lightweight MBTI Inference (for Preview Demo)
+    // =========================================================
+    const MBTI_PROFILES = {
+      INFJ: { title: 'ผู้ถักทอความเข้าใจในยามพลบค่ำ', metaphor: 'เหมือนระเบียงไม้เล็กๆ เหนือซอยกรุงเทพฯ ที่มองเห็นแสงไฟทุกดวงพร้อมกัน แต่ก็ยังเก็บความเงียบสงบไว้ปลอบโยนคนที่แวะมานั่งพัก', desc: 'คุณมองทะลุรายละเอียดเล็กๆ ไปสู่ความหมายที่ลึกซึ้งกว่า รู้สึกถึงบรรยากาศและหัวใจของผู้คนรอบข้างได้อย่างเงียบงัน' },
+      INFP: { title: 'นักเก็บความรู้สึกแห่งแสงสุดท้าย', metaphor: 'เหมือนแก้วชาไทยอุ่นๆ ข้างหน้าต่างตอนฟ้าเปลี่ยนสี ละเมียดละไม เต็มไปด้วยความหมายส่วนตัวที่ไม่จำเป็นต้องอธิบายให้ใครฟังทั้งหมด', desc: 'คุณฟังเสียงของหัวใจตัวเองอย่างจริงใจ เห็นความงดงามในความไม่สมบูรณ์ และพร้อมจะโอบกอดความเปราะบางของโลกใบนี้อย่างอ่อนโยน' },
+      INTJ: { title: 'สถาปนิกแห่งความเงียบและภาพรวม', metaphor: 'เหมือนผังเมืองที่ซ่อนอยู่ใต้สายไฟยุ่งเหยิง คุณมองเห็นรูปแบบระยะไกลได้ชัดเจนกว่าที่คนอื่นเห็นในตอนนี้', desc: 'คุณสังเกตการณ์อย่างสงบ เชื่อมโยงข้อมูลในหัวอย่างเป็นระบบ และก้าวไปข้างหน้าด้วยเจตจำนงที่นิ่งลึก' },
+      INTP: { title: 'นักสำรวจความเป็นไปได้หลังเงาไม้', metaphor: 'เหมือนประตูมิติเล็กๆ หลังศาลพระภูมิที่รอคนช่างสงสัยมาตั้งคำถามว่า “ทำไมถึงเป็นแบบนี้ได้นะ?”', desc: 'คุณรักการทำความเข้าใจกลไกเบื้องหลังทุกอย่าง ชอบทดลองคิดในมุมที่ไม่มีใครคาดคิด และเป็นอิสระจากกรอบเดิมๆ' },
+      ISFJ: { title: 'ผู้เก็บรักษาแสงอุ่นของวันวาน', metaphor: 'เหมือนไฟหลอดกลมสีส้มหน้าร้านน้ำปั่นที่เปิดต้อนรับทุกคนกลับบ้านทุกเย็น ไม่เคยขาดหายและอบอุ่นเสมอ', desc: 'คุณใส่ใจความรู้สึกเล็กๆ ของคนรอบข้าง จดจำเรื่องราวที่มีความหมาย และสร้างพื้นที่ปลอดภัยให้ใครหลายคนได้พักใจ' },
+      ISFP: { title: 'ศิลปินผู้เดินช้าท่ามกลางแสงสีส้ม', metaphor: 'เหมือนเงาใบไทรที่พลิ้วไหวบนพื้นถนนยามเย็น งดงามในปัจจุบันขณะ และอ่อนโยนโดยไม่ต้องพยายาม', desc: 'คุณซึมซับความงามผ่านประสาทสัมผัสและความรู้สึกตรงหน้า ให้ความสำคัญกับความจริงแท้ในแบบของตัวเอง' },
+      ISTJ: { title: 'ผู้ดูแลจังหวะอันมั่นคงของซอย', metaphor: 'เหมือนเสาไฟต้นเดิมที่ยืนหยัดอย่างสงบ ไม่ว่าจะยามเย็นหรือกลางดึก ก็ยังส่องแสงได้สม่ำเสมอไม่เคยเปลี่ยน', desc: 'คุณพึ่งพาได้ จดจำรายละเอียดที่สำคัญได้ดี และให้ความสบายใจแก่ผู้คนผ่านความชัดเจนและมั่นคง' },
+      ISTP: { title: 'นักสังเกตการณ์ผู้คล่องแคล่วในความเงียบ', metaphor: 'เหมือนแมวส้มที่เดินสำรวจซอยอย่างเงียบเชียบ รู้ทุกทางลัดและมองทุกอย่างตามความเป็นจริงอย่างใจเย็น', desc: 'คุณแก้ปัญหาเฉพาะหน้าได้อย่างเฉียบคม ไม่ตื่นตระหนกกับเรื่องแปลกใหม่ และชื่นชอบการเรียนรู้จากประสบการณ์ตรง' },
+      ENFJ: { title: 'แสงตะวันที่เชื่อมหัวใจผู้คน', metaphor: 'เหมือนโต๊ะไม้ยาวหน้าร้านชาไทย ที่ไม่ว่าใครเดินผ่านมาก็รู้สึกอยากแวะมานั่งคุยและยิ้มให้กัน', desc: 'คุณมองเห็นศักยภาพและความรู้สึกของคนรอบตัวได้ไว พร้อมจะส่งต่อความอบอุ่นและแรงบันดาลใจอยู่เสมอ' },
+      ENFP: { title: 'นักฝันผู้มองเห็นเวทมนตร์ในซอยธรรมดา', metaphor: 'เหมือนละอองแสงสีทองที่ลอยฟุ้งในอากาศตอนห้าโมงเย็น เปลี่ยนตรอกเล็กๆ ให้กลายเป็นเรื่องราวไม่รู้จบ', desc: 'คุณเปิดกว้างต่อความเป็นไปได้ใหม่ๆ ชอบเชื่อมโยงผู้คนและจินตนาการเข้าด้วยกันอย่างมีชีวิตชีวา' },
+      ENTJ: { title: 'ผู้นำเส้นทางใต้แสงไฟเมือง', metaphor: 'เหมือนเส้นถนนที่ชัดเจนและมุ่งตรงไปสู่ขอบฟ้า พร้อมจัดระเบียบความวุ่นวายให้กลายเป็นเส้นทางที่เดินได้จริง', desc: 'คุณมองภาพใหญ่และลงมือทำอย่างมีเป้าหมายชัดเจน ชอบเปลี่ยนไอเดียให้เป็นความจริงที่จับต้องได้' },
+      ENTP: { title: 'นักเล่าเรื่องผู้พลิกมุมมองยามค่ำคืน', metaphor: 'เหมือนสายไฟที่เชื่อมทุกตึกในซอยเข้าด้วยกัน สร้างไอเดียและบทสนทนาที่คาดเดาไม่ได้ตลอดเวลา', desc: 'คุณสนุกกับการตั้งคำถามและเชื่อมโยงสิ่งต่างๆ ในมุมใหม่ เปลี่ยนเรื่องธรรมดาให้กลายเป็นเรื่องน่าค้นหา' },
+      ESFJ: { title: 'เจ้าบ้านผู้ใจดีของค่ำคืน', metaphor: 'เหมือนกลิ่นหอมของอาหารและเสียงทักทายอบอุ่นที่ลอยออกมาจากตึกแถว ทำให้ซอยนี้รู้สึกเหมือนบ้าน', desc: 'คุณให้ความสำคัญกับความกลมเกลียวและความสุขของผู้คนรอบข้าง พร้อมดูแลบรรยากาศให้ทุกคนสบายใจ' },
+      ESFP: { title: 'ประกายไฟที่มีชีวิตชีวาแห่งยามเย็น', metaphor: 'เหมือนเสียงหัวเราะและแก้วน้ำแข็งเย็นชื่นใจตอนเลิกงาน เติมเต็มปัจจุบันขณะให้สดใสอยู่เสมอ', desc: 'คุณอยู่กับปัจจุบันได้อย่างเต็มที่ มีพลังบวกที่ส่งต่อถึงคนรอบข้างได้ง่าย และรับรู้บรรยากาศรอบตัวได้ไว' },
+      ESTJ: { title: 'ผู้จัดจังหวะชีวิตในเมืองใหญ่', metaphor: 'เหมือนตารางเดินรถที่แม่นยำและป้ายบอกทางที่ชัดเจน ทำให้ทุกคนอุ่นใจว่าจะมีเส้นทางให้ไปต่อ', desc: 'คุณรักความชัดเจน ลงมือทำอย่างเป็นระบบ และสามารถรับมือกับสถานการณ์ต่างๆ ได้อย่างมีประสิทธิภาพ' },
+      ESTP: { title: 'นักผจญภัยผู้ไม่กลัวเงามืด', metaphor: 'เหมือนสายลมเย็นที่พัดวูบผ่านซอย กระตุ้นให้ทุกอย่างรอบตัวมีชีวิตชีวาและพร้อมออกเดินทางทันที', desc: 'คุณตัดสินใจได้รวดเร็ว มองโลกตามความเป็นจริง และสนุกกับการได้สัมผัสประสบการณ์ตรงด้วยตัวเอง' }
+    };
+
+    const STACKS = {
+      INFJ: ['Ni','Fe','Ti','Se'], INFP: ['Fi','Ne','Si','Te'],
+      INTJ: ['Ni','Te','Fi','Se'], INTP: ['Ti','Ne','Si','Fe'],
+      ISFJ: ['Si','Fe','Ti','Ne'], ISFP: ['Fi','Se','Ni','Te'],
+      ISTJ: ['Si','Te','Fi','Ne'], ISTP: ['Ti','Se','Ni','Fe'],
+      ENFJ: ['Fe','Ni','Se','Ti'], ENFP: ['Ne','Fi','Te','Si'],
+      ENTJ: ['Te','Ni','Se','Fi'], ENTP: ['Ne','Ti','Fe','Si'],
+      ESFJ: ['Fe','Si','Ne','Ti'], ESFP: ['Se','Fi','Te','Ni'],
+      ESTJ: ['Te','Si','Ne','Fi'], ESTP: ['Se','Ti','Fe','Ni']
+    };
+
+    function computeScores() {
+      const s = { Ni:0, Ne:0, Si:0, Se:0, Ti:0, Te:0, Fi:0, Fe:0 };
+      for (const choice of exploredMap.values()) {
+        for (const [fn, val] of Object.entries(choice.weights)) {
+          s[fn] = (s[fn] || 0) + val;
+        }
+      }
+      return s;
+    }
+
+    function inferMBTI(scores) {
+      let bestType = 'INFJ';
+      let bestScore = -1;
+      for (const [type, stack] of Object.entries(STACKS)) {
+        const val = scores[stack[0]] * 1.4 + scores[stack[1]] * 1.0 + scores[stack[2]] * 0.45 + scores[stack[3]] * 0.15;
+        if (val > bestScore) {
+          bestScore = val;
+          bestType = type;
+        }
+      }
+      return bestType;
+    }
+
+    function openResultModal() {
+      isModalOpen = true;
+      const scores = computeScores();
+      const mbti = inferMBTI(scores);
+      const profile = MBTI_PROFILES[mbti];
+
+      document.getElementById('resultTypeTitle').textContent = mbti;
+      document.getElementById('resultSubtitle').textContent = profile.title;
+      document.getElementById('resultMetaphor').textContent = `"${profile.metaphor}"`;
+      document.getElementById('resultDescription').textContent = profile.desc;
+
+      // Render top cognitive function bars
+      const barsEl = document.getElementById('functionBars');
+      barsEl.innerHTML = '';
+      const maxVal = Math.max(1, ...Object.values(scores));
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      sorted.forEach(([fn, val]) => {
+        const pct = Math.round((val / maxVal) * 100);
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-white/5 border border-amber-200/15 p-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-semibold text-amber-200">${fn}</span>
+            <span class="text-amber-100/65">${val.toFixed(1)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-black/40 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-300 transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        `;
+        barsEl.appendChild(card);
+      });
+
+      // Prepare clean API payload preview
+      const payload = {
+        ...behaviorLog,
+        preview_inferred_type: mbti,
+        aggregated_scores: scores,
+        note: 'ส่ง JSON นี้ไปให้ MySphere Gemini API เพียง 1 ครั้งเมื่อจบการเดินเล่น เพื่อสร้างบทวิเคราะห์แบบ Poetic Logic เฉพาะบุคคล'
+      };
+      document.getElementById('jsonOutput').textContent = JSON.stringify(payload, null, 2);
+
+      resultModal.classList.remove('hidden');
+      resultModal.classList.add('flex');
+    }
+
+    document.getElementById('toggleJsonBtn').addEventListener('click', () => {
+      const panel = document.getElementById('jsonPanel');
+      const chev = document.getElementById('jsonChevron');
+      const hidden = panel.classList.toggle('hidden');
+      chev.textContent = hidden ? '▼' : '▲';
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', () => {
+      const txt = document.getElementById('jsonOutput').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอก Behavior Log (JSON) แล้ว');
+      } catch {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('resetGameBtn').addEventListener('click', () => {
+      exploredMap.clear();
+      behaviorLog.decisions = [];
+      behaviorLog.started_at = new Date().toISOString();
+      player.x = 155;
+      player.y = 555;
+      player.targetX = null;
+      player.targetY = null;
+      player.facing = 1;
+      updateHud();
+      closeAllModals();
+      showToast('เริ่มเดินเล่นในซอย 4.5 ใหม่อีกครั้งแล้ว');
+    });
+
+    // =========================================================
+    // 7. Update Loop
+    // =========================================================
+    function update(dt) {
+      gameTime += dt;
+
+      // Player movement
+      if (!isModalOpen) {
+        let ix = 0, iy = 0;
+        if (keys['arrowleft'] || keys['a']) ix -= 1;
+        if (keys['arrowright'] || keys['d']) ix += 1;
+        if (keys['arrowup'] || keys['w']) iy -= 1;
+        if (keys['arrowdown'] || keys['s']) iy += 1;
+
+        if (ix !== 0 || iy !== 0) {
+          player.targetX = null;
+          player.targetY = null;
+          const len = Math.hypot(ix, iy);
+          ix /= len; iy /= len;
+          player.vx = ix * player.speed;
+          player.vy = iy * player.speed * 0.78;
+          player.moving = true;
+          if (Math.abs(ix) > 0.05) player.facing = ix > 0 ? 1 : -1;
+        } else if (player.targetX !== null && player.targetY !== null) {
+          const dx = player.targetX - player.x;
+          const dy = player.targetY - player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 6) {
+            player.vx = (dx / dist) * player.speed;
+            player.vy = (dy / dist) * player.speed * 0.85;
+            player.moving = true;
+            if (Math.abs(dx) > 2) player.facing = dx > 0 ? 1 : -1;
+          } else {
+            player.vx = 0; player.vy = 0;
+            player.targetX = null; player.targetY = null;
+            player.moving = false;
+          }
+        } else {
+          player.vx = 0; player.vy = 0;
+          player.moving = false;
+        }
+
+        player.x = Math.max(WALK_MIN_X, Math.min(WALK_MAX_X, player.x + player.vx * dt));
+        player.y = Math.max(WALK_MIN_Y, Math.min(WALK_MAX_Y, player.y + player.vy * dt));
+        if (player.moving) player.walkCycle += dt * 11;
       }
 
-      // Eyes
-      ctx.fillStyle = '#2b211c';
-      const ex = facing * 2;
-      ctx.fillRect(-5 + ex, -20 - bob, 2.5, 3);
-      ctx.fillRect(2.5 + ex, -20 - bob, 2.5, 3);
+      // Smooth Camera Follow
+      const scale = viewH / WORLD_HEIGHT;
+      const visibleWorldW = viewW / scale;
+      const targetCam = Math.max(0, Math.min(WORLD_WIDTH - visibleWorldW, player.x - visibleWorldW * 0.45));
+      cameraX += (targetCam - cameraX) * Math.min(1, dt * 6);
 
-      // Umbrella when raining
-      if (umbrella) {
-        ctx.strokeStyle = '#d4a373';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(9, -2 - bob);
-        ctx.lineTo(9, -40 - bob);
-        ctx.stroke();
-        ctx.fillStyle = '#e76f51';
-        ctx.beginPath();
-        ctx.arc(9, -36 - bob, 22, Math.PI, 0);
-        ctx.fill();
+      // Active landmark proximity check
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (const lm of LANDMARKS) {
+        const d = Math.hypot(player.x - lm.x, player.y - lm.y);
+        if (d < lm.radius && d < nearestDist) {
+          nearest = lm;
+          nearestDist = d;
+        }
+      }
+      activeLandmark = nearest;
+      if (activeLandmark && !isModalOpen) {
+        interactFloatingBtn.classList.remove('hidden');
+        interactIcon.textContent = activeLandmark.emoji;
+        const done = exploredMap.has(activeLandmark.id);
+        interactLabel.textContent = `${activeLandmark.name} ${done ? '(แก้ไขคำตอบ)' : '[E] สำรวจ'}`;
+      } else {
+        interactFloatingBtn.classList.add('hidden');
+      }
+
+      // Orange Cat AI (walks near spirit house & vanishes into it!)
+      cat.timer += dt;
+      if (cat.state === 'walking') {
+        const dx = cat.targetX - cat.x;
+        if (Math.abs(dx) > 3) {
+          const dir = Math.sign(dx);
+          cat.x += dir * 32 * dt;
+          cat.facing = dir;
+        } else {
+          cat.state = cat.x > 735 ? 'vanishing' : 'pausing';
+          cat.timer = 0;
+        }
+      } else if (cat.state === 'pausing') {
+        if (cat.timer > 2.2) {
+          cat.targetX = 762;
+          cat.state = 'walking';
+        }
+      } else if (cat.state === 'vanishing') {
+        cat.alpha = Math.max(0, 1 - cat.timer * 0.9);
+        if (cat.timer < 0.25 && Math.random() < 0.4) {
+          spawnSparkles(cat.x, cat.y - 12, 1, '#ffe49e');
+        }
+        if (cat.timer > 1.3) {
+          cat.state = 'hidden';
+          cat.timer = 0;
+          cat.alpha = 0;
+        }
+      } else if (cat.state === 'hidden') {
+        if (cat.timer > 3.2) {
+          cat.x = 675;
+          cat.targetX = 720;
+          cat.alpha = 1;
+          cat.state = 'walking';
+          cat.timer = 0;
+          spawnSparkles(cat.x, cat.y - 10, 6, '#ffd27d');
+        }
+      }
+
+      // Friendly Ghost gentle fade in/out near utility pole
+      ghost.phase += dt * 1.1;
+      const gWave = Math.sin(ghost.phase * 0.55);
+      ghost.alpha = gWave > 0.25 ? Math.min(0.52, (gWave - 0.25) * 0.72) : 0;
+
+      // Ambient particles
+      for (const m of dustMotes) {
+        m.x += (m.vx + Math.sin(gameTime + m.phase) * 5) * dt;
+        m.y += m.vy * dt;
+        if (m.y < 80) m.y = 660;
+        if (m.x < 0) m.x = WORLD_WIDTH;
+        if (m.x > WORLD_WIDTH) m.x = 0;
+      }
+
+      // Incense smoke at spirit house
+      if (Math.random() < 0.25) {
+        smokeParticles.push({
+          x: 760 + (Math.random() - 0.5) * 8,
+          y: 416,
+          vx: 8 + Math.random() * 10,
+          vy: -22 - Math.random() * 14,
+          r: 3 + Math.random() * 3,
+          life: 1
+        });
+      }
+      for (let i = smokeParticles.length - 1; i >= 0; i--) {
+        const p = smokeParticles[i];
+        p.x += (p.vx + Math.sin(gameTime * 2 + i) * 6) * dt;
+        p.y += p.vy * dt;
+        p.r += 7 * dt;
+        p.life -= 0.48 * dt;
+        if (p.life <= 0) smokeParticles.splice(i, 1);
+      }
+
+      // Steam at Thai Tea Cart
+      if (Math.random() < 0.2) {
+        steamParticles.push({
+          x: 265 + (Math.random() - 0.5) * 24,
+          y: 432,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -18 - Math.random() * 10,
+          r: 3 + Math.random() * 2,
+          life: 1
+        });
+      }
+      for (let i = steamParticles.length - 1; i >= 0; i--) {
+        const p = steamParticles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.r += 5 * dt; p.life -= 0.75 * dt;
+        if (p.life <= 0) steamParticles.splice(i, 1);
+      }
+
+      // Sparkles
+      for (let i = sparkleParticles.length - 1; i >= 0; i--) {
+        const p = sparkleParticles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.decay * dt;
+        if (p.life <= 0) sparkleParticles.splice(i, 1);
+      }
+    }
+
+    // =========================================================
+    // 8. Layered Hand-Painted 2.5D Rendering
+    // =========================================================
+    function drawGlow(x, y, radius, color, alpha = 0.5) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      g.addColorStop(0, color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSky(mode) {
+      const g = ctx.createLinearGradient(0, 0, 0, 440);
+      g.addColorStop(0, mode.skyTop);
+      g.addColorStop(0.55, mode.skyMid);
+      g.addColorStop(1, mode.skyBot);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Stars
+      if (mode.starAlpha > 0.05) {
+        ctx.save();
+        for (let i = 0; i < 42; i++) {
+          const sx = ((i * 197.3) % viewW);
+          const sy = ((i * 73.7) % (viewH * 0.42));
+          const tw = 0.5 + 0.5 * Math.sin(gameTime * 2 + i);
+          ctx.globalAlpha = mode.starAlpha * tw;
+          ctx.fillStyle = '#fff8df';
+          ctx.beginPath();
+          ctx.arc(sx, sy, (i % 3 === 0 ? 1.7 : 1.0), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawDistantSkyline(mode) {
+      ctx.save();
+      const parallaxX = -cameraX * 0.25;
+      ctx.fillStyle = mode.id === 'sunset' ? '#4a314c' : mode.id === 'twilight' ? '#241c3c' : '#13142a';
+      const towers = [
+        [80, 190, 90], [210, 130, 75], [320, 210, 110], [490, 150, 85],
+        [630, 180, 120], [820, 110, 95], [960, 195, 100], [1120, 140, 88], [1260, 175, 115]
+      ];
+      for (const [x, y, w] of towers) {
+        ctx.fillRect(parallaxX + x, y, w, 340);
       }
       ctx.restore();
     }
 
-    function renderPreview() {
-      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-      drawCharacter(pCtx, 62, 62, state.profile, performance.now() / 1000, 0, false, false);
-      pCtx.font = '24px serif';
-      pCtx.fillText(state.profile.petEmoji, 96, 72);
-    }
+    function drawAlleyBackground(mode) {
+      // Wall & sidewalk base
+      const wallGrad = ctx.createLinearGradient(0, 210, 0, 460);
+      wallGrad.addColorStop(0, '#5d4a57');
+      wallGrad.addColorStop(1, '#3b2e3a');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 325, WORLD_WIDTH, 140);
 
-    function renderSwatches(id, colors, current, onPick) {
-      const wrap = document.getElementById(id);
-      wrap.innerHTML = '';
-      colors.forEach(c => {
-        const el = document.createElement('div');
-        el.className = 'swatch' + (c === current ? ' selected' : '');
-        el.style.background = c;
-        el.onclick = () => { onPick(c); renderSwatches(id, colors, c, onPick); };
-        wrap.appendChild(el);
-      });
-    }
-    renderSwatches('hairSwatches', hairColors, state.profile.hair, c => state.profile.hair = c);
-    renderSwatches('shirtSwatches', shirtColors, state.profile.shirt, c => state.profile.shirt = c);
+      // Sidewalk (footpath)
+      const swGrad = ctx.createLinearGradient(0, 445, 0, 505);
+      swGrad.addColorStop(0, '#6c5a5d');
+      swGrad.addColorStop(1, '#4c3e45');
+      ctx.fillStyle = swGrad;
+      ctx.fillRect(0, 445, WORLD_WIDTH, 60);
 
-    document.getElementById('inputName').addEventListener('input', e => {
-      state.profile.name = e.target.value.trim() || 'นักเดินทาง';
-      document.getElementById('previewName').textContent = state.profile.name;
-    });
-    document.querySelectorAll('#genderChoices .chip').forEach(ch => {
-      ch.onclick = () => {
-        document.querySelectorAll('#genderChoices .chip').forEach(x => x.classList.remove('selected'));
-        ch.classList.add('selected');
-        state.profile.gender = ch.dataset.gender;
-      };
-    });
-    document.querySelectorAll('#petChoices .chip').forEach(ch => {
-      ch.onclick = () => {
-        document.querySelectorAll('#petChoices .chip').forEach(x => x.classList.remove('selected'));
-        ch.classList.add('selected');
-        state.profile.pet = ch.dataset.label;
-        state.profile.petEmoji = ch.dataset.pet;
-      };
-    });
-
-    // Game Engine
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const player = { x: 100, y: 260, tx: null, ty: null, speed: 170, facing: 1, walking: false };
-    const keys = {};
-    let modalOpen = false;
-    let lastTime = performance.now();
-    let toastTimer = null;
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    function openModal(title, choices, stepId, onPick) {
-      modalOpen = true;
-      player.tx = null; player.ty = null;
-      const start = Date.now();
-      document.getElementById('modalTitle').textContent = title;
-      const grid = document.getElementById('modalChoices');
-      grid.innerHTML = '';
-      choices.forEach(ch => {
-        const b = document.createElement('button');
-        b.className = 'choice-btn';
-        b.innerHTML = `<span class="icon">${ch.icon}</span><span class="txt">${ch.text}</span>`;
-        b.onclick = () => {
-          state.logs.push({ step: stepId, choice: ch.value, label: ch.text, response_time_ms: Date.now() - start });
-          document.getElementById('modalBackdrop').classList.remove('open');
-          modalOpen = false;
-          if (ch.toast) showToast(ch.toast);
-          onPick(ch.value);
-          updateHud();
-        };
-        grid.appendChild(b);
-      });
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function updateHud() {
-      const zoneNames = { condo: 'ห้องคอนโด', hall: 'โถงทางเดิน & ลิฟต์', street: 'หน้าคอนโด • ปากซอย', evening: 'ซอย 4.5 (ตอนเย็น)' };
-      document.getElementById('zoneBadge').textContent = zoneNames[state.zone];
-      document.getElementById('timeBadge').textContent = state.time;
-      const items = [];
-      if (state.hasUmbrella) items.push('☂️');
-      if (state.dogAction === 'buy_now') items.push('🍢');
-      document.getElementById('itemBadge').textContent = items.length ? items.join(' ') : '🎒';
-      document.getElementById('karmaBadge').textContent = 'Karma: ' + state.karma;
-    }
-
-    const zones = {
-      condo: {
-        bg: '#3b2f2a', floor: '#5c463a',
-        hint: 'เดินไปที่ร่ม ☂️ หรือเดินออกประตู 🚪',
-        spots: () => [
-          ...(state.hasUmbrella ? [] : [{ id: 'umbrella', x: 350, y: 185, icon: '☂️', label: 'ร่ม', r: 34, act: () => {
-            openModal('หยิบร่มติดมือไปด้วยไหม?', [
-              { icon: '☂️', text: 'หยิบไปด้วย', value: 'take', toast: 'หยิบร่มมาแล้ว!' },
-              { icon: '🚶', text: 'ปล่อยไว้', value: 'leave', toast: 'ไม่เป็นไร แดดยังออกอยู่' }
-            ], 'umbrella', v => { if (v === 'take') state.hasUmbrella = true; state.doneEvents.umbrella = true; });
-          }}]),
-          { id: 'pet', x: 110, y: 190, icon: state.profile.petEmoji, label: state.profile.pet, r: 32, act: () => {
-            showToast(`${state.profile.pet}ส่งเสียงทักทายเบาๆ`);
-          }},
-          { id: 'door', x: 455, y: 245, icon: '🚪', label: 'ออกห้อง', r: 38, act: () => {
-            state.zone = 'hall'; state.time = '07:20'; player.x = 75; player.y = 260; updateHud();
-            showToast('ออกมาที่โถงทางเดินคอนโด');
-          }}
-        ]
-      },
-      hall: {
-        bg: '#2b303a', floor: '#434a59',
-        hint: 'เดินผ่านเพื่อนบ้านไปลงลิฟต์ 🛗 หรือบันได 🪜',
-        spots: () => [
-          { id: 'neighbor', x: 210, y: 250, icon: '🧑‍💼', label: 'เพื่อนบ้าน', r: 34, act: () => {
-            if (state.doneEvents.neighbor) return;
-            openModal('เพื่อนบ้านเดินสวนมา...', [
-              { icon: '😊', text: 'ยิ้มทักทาย', value: 'greet', toast: 'เพื่อนบ้านยิ้มตอบอย่างอบอุ่น' },
-              { icon: '🎧', text: 'เดินผ่านเงียบๆ', value: 'pass', toast: 'พยักหน้าเบาๆ แล้วเดินต่อ' }
-            ], 'neighbor', v => { state.doneEvents.neighbor = true; if (v === 'greet') { state.greetedNeighbor = true; state.karma += 1; } });
-          }},
-          { id: 'elevator', x: 420, y: 175, icon: '🛗', label: 'ลิฟต์', r: 38, act: () => {
-            openModal('ลิฟต์เต็ม! มีคนรีบมากจะขอขึ้น', [
-              { icon: '🤝', text: 'เสียสละลงให้เขา', value: 'give_up', toast: 'เขาขอบคุณรัวๆ คุณได้ Karma +2' },
-              { icon: '⏳', text: 'ยืนต่อในลิฟต์', value: 'stay', toast: 'ลงมาถึงชั้นล่างพร้อมกัน' }
-            ], 'elevator', v => {
-              if (v === 'give_up') { state.gaveUpElevator = true; state.karma += 2; }
-              state.zone = 'street'; state.time = '07:32'; player.x = 70; player.y = 265; updateHud();
-            });
-          }},
-          { id: 'stairs', x: 420, y: 340, icon: '🪜', label: 'บันได', r: 38, act: () => {
-            state.logs.push({ step: 'elevator', choice: 'stairs', label: 'เดินลงบันไดหนีไฟ' });
-            state.zone = 'street'; state.time = '07:35'; player.x = 70; player.y = 265; updateHud();
-            showToast('เดินลงบันไดมาถึงหน้าคอนโดแล้ว');
-          }}
-        ]
-      },
-      street: {
-        bg: '#f4a261', floor: '#555b6e',
-        hint: 'ทักทาย รปภ. ดูน้องหมา 🐕‍🦺 แล้วไปขึ้นรถ 🚌',
-        spots: () => [
-          { id: 'guard', x: 140, y: 195, icon: '👮', label: 'พี่ รปภ.', r: 34, act: () => {
-            if (state.doneEvents.guard) return;
-            openModal('เดินผ่านป้อม รปภ.', [
-              { icon: '🙏', text: 'ไหว้ทักทาย', value: 'greet', toast: 'ไปดีมาดีนะครับ!' },
-              { icon: '💨', text: 'รีบเดินผ่าน', value: 'skip', toast: 'รีบเดินตรงไปปากซอย' }
-            ], 'guard', v => { state.doneEvents.guard = true; if (v === 'greet') state.karma += 1; });
-          }},
-          { id: 'dog', x: 295, y: 290, icon: '🐕‍🦺', label: 'หมาป่วย', r: 36, act: () => {
-            if (state.doneEvents.dog) return;
-            openModal('เจอหมาผอมป่วยข้างร้านปิ้งไก่', [
-              { icon: '🍢', text: 'ซื้อปิ้งไก่ให้เลย', value: 'buy_now', toast: 'น้องหมากินเสร็จกระดิกหางใหญ่เลย!' },
-              { icon: '🌆', text: 'ซื้อให้ตอนเย็น', value: 'later', toast: 'จำไว้ในใจว่าจะกลับมาตอนเย็น' },
-              { icon: '👀', text: 'มองแล้วเดินผ่าน', value: 'pass', toast: 'ถอนหายใจแล้วเดินต่อ' }
-            ], 'dog', v => { state.doneEvents.dog = true; state.dogAction = v; if (v === 'buy_now') state.karma += 3; });
-          }},
-          { id: 'bus', x: 455, y: 235, icon: '🚌', label: 'ไปทำงาน/เรียน', r: 40, act: () => {
-            openModal('จะไปยังไงดี?', [
-              { icon: '🚌', text: 'ขึ้นรถเมล์', value: 'bus', toast: 'ตัดชึบ! ข้ามมาตอนเย็นฝนตก...' },
-              { icon: '🚕', text: 'เรียกแท็กซี่', value: 'taxi', toast: 'ตัดชึบ! ข้ามมาตอนเย็นฝนตก...' }
-            ], 'transit', v => {
-              state.transit = v;
-              state.zone = 'evening'; state.time = '18:15'; player.x = 70; player.y = 265; updateHud();
-            });
-          }}
-        ]
-      },
-      evening: {
-        bg: '#1d2d44', floor: '#2b2d42',
-        hint: 'เดินกลับเข้าประตูคอนโด 🏢 (ระวังเงาข้างหลัง!)',
-        spots: () => [
-          { id: 'ghost', x: 280, y: 245, icon: state.dogAction === 'buy_now' ? '🐕‍🦺' : '👻', label: state.dogAction === 'buy_now' ? 'น้องหมา!' : 'เงาแปลกๆ', r: 42, act: () => {
-            if (state.doneEvents.ghost) return;
-            openModal(
-              state.dogAction === 'buy_now'
-                ? 'มีเงาผีตามมา! แต่น้องหมาวิ่งมาเห่าไล่ให้!'
-                : 'มีเงาผีลอยตามมาในซอยมืด...',
-              state.dogAction === 'buy_now'
-                ? [
-                    { icon: '🐕', text: 'ลูบหัวน้องหมา', value: 'dog_saved', toast: 'น้องหมาไล่ผีหายวับไปแล้ว!' },
-                    { icon: '🍢', text: 'สัญญาจะซื้ออีก', value: 'dog_promise', toast: 'น้องหมาเดินมาส่งถึงหน้าห้อง' }
-                  ]
-                : [
-                    { icon: '🙏', text: 'ยกมือไหว้เบาๆ', value: 'pray', toast: 'เงาผีค่อยๆ จางหายไปอย่างสุภาพ' },
-                    { icon: '👀', text: 'หันไปมองตรงๆ', value: 'look', toast: 'เป็นแค่เงาต้นไม้กับลมพัด!' }
-                  ],
-              'ghost', v => { state.doneEvents.ghost = true; state.ghostOutcome = v; if (v === 'dog_saved') state.karma += 2; }
-            );
-          }},
-          { id: 'home', x: 455, y: 235, icon: '🏢', label: 'กลับเข้าห้อง', r: 40, act: () => {
-            showSummary();
-          }}
-        ]
+      // Sidewalk tiles & curb
+      ctx.strokeStyle = 'rgba(255,220,190,0.09)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < WORLD_WIDTH; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, 445); ctx.lineTo(x - 16, 505);
+        ctx.stroke();
       }
-    };
+      ctx.fillStyle = '#332930';
+      ctx.fillRect(0, 498, WORLD_WIDTH, 9);
 
-    window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
-    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+      // Asphalt alley road
+      const roadGrad = ctx.createLinearGradient(0, 507, 0, WORLD_HEIGHT);
+      roadGrad.addColorStop(0, '#3a313a');
+      roadGrad.addColorStop(0.55, '#2b242c');
+      roadGrad.addColorStop(1, '#1c171f');
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(0, 507, WORLD_WIDTH, WORLD_HEIGHT - 507);
 
-    canvas.addEventListener('pointerdown', e => {
-      if (modalOpen) return;
-      const rect = canvas.getBoundingClientRect();
-      player.tx = (e.clientX - rect.left) * (canvas.width / rect.width);
-      player.ty = (e.clientY - rect.top) * (canvas.height / rect.height);
-    });
+      // Warm dashed road stripe
+      ctx.fillStyle = 'rgba(255, 200, 130, 0.22)';
+      for (let x = 40; x < WORLD_WIDTH; x += 140) {
+        ctx.fillRect(x, 598, 66, 6);
+      }
 
-    function showScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      // Shophouses Row (Left & Right blocks)
+      drawShophouse(50, 210, 180, 240, '#6e5256', '#f7b267', 'ก๋วยเตี๋ยว');
+      drawShophouse(430, 220, 155, 230, '#555d66', '#ffd291', '');
+      drawShophouse(960, 195, 195, 255, '#6c4d52', '#ffbf75', '');
+      drawShophouse(1155, 215, 185, 235, '#594f5e', '#f5cb8c', '');
+      drawShophouse(1340, 205, 180, 245, '#665352', '#ffb870', '');
+
+      // Tangled Overhead Electric Wires
+      ctx.save();
+      ctx.strokeStyle = 'rgba(20, 15, 25, 0.72)';
+      for (let w = 0; w < 4; w++) {
+        ctx.lineWidth = w % 2 === 0 ? 1.8 : 1.1;
+        const sway = Math.sin(gameTime * 1.1 + w) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 180 + w * 14);
+        ctx.bezierCurveTo(420, 255 + w * 18 + sway, 850, 210 + w * 12 - sway, 1280, 195 + w * 15);
+        ctx.bezierCurveTo(1520, 250 + w * 16 + sway, 1750, 225 + w * 10, WORLD_WIDTH, 185 + w * 14);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
-    function showSummary() {
-      showScreen('screen-summary');
-      document.getElementById('endingTitle').textContent = `กลับถึงห้องแล้ว! ${state.profile.petEmoji} รอต้อนรับอยู่`;
-      document.getElementById('summaryText').innerHTML = `
-        <strong>${state.profile.name}</strong> (${state.profile.gender === 'female' ? 'หญิง' : state.profile.gender === 'male' ? 'ชาย' : 'ไม่ระบุ'}) • Karma: <strong>${state.karma}</strong><br/>
-        • ร่ม: ${state.hasUmbrella ? 'พกร่มมาด้วย ☂️' : 'ไม่ได้พกร่ม'}<br/>
-        • น้องหมาหน้าคอนโด: ${state.dogAction === 'buy_now' ? 'ซื้อปิ้งไก่ให้ → ตอนเย็นมาช่วยไล่ผี! 🐕✨' : state.dogAction === 'later' ? 'ตั้งใจซื้อให้ตอนเย็น' : 'เดินผ่าน'}<br/>
-        • การเดินทาง: ${state.transit === 'bus' ? 'รถเมล์' : 'แท็กซี่'}
-      `;
-      document.getElementById('jsonOutput').textContent = JSON.stringify({
-        profile: state.profile,
-        karma: state.karma,
-        hasUmbrella: state.hasUmbrella,
-        dogAction: state.dogAction,
-        ghostOutcome: state.ghostOutcome,
-        behavior_log: state.logs
-      }, null, 2);
+    function drawShophouse(x, y, w, h, color, winColor, signText) {
+      // Drop shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(x + 10, y + h - 8, w, 14);
+      // Body
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      // Roof trim
+      ctx.fillStyle = '#3b2c36';
+      ctx.fillRect(x - 6, y, w + 12, 16);
+      // Windows (2nd floor)
+      for (let i = 0; i < 2; i++) {
+        const wx = x + 28 + i * (w - 92);
+        const wy = y + 48;
+        ctx.fillStyle = '#2c232d';
+        ctx.fillRect(wx - 4, wy - 4, 48, 56);
+        const lit = (x + i) % 3 !== 0;
+        ctx.fillStyle = lit ? winColor : '#3e394a';
+        ctx.fillRect(wx, wy, 40, 48);
+        if (lit) {
+          drawGlow(wx + 20, wy + 24, 58, winColor, 0.22);
+        }
+        // Shutter lines
+        ctx.strokeStyle = 'rgba(40,30,40,0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(wx + 20, wy); ctx.lineTo(wx + 20, wy + 48);
+        ctx.moveTo(wx, wy + 24); ctx.lineTo(wx + 40, wy + 24);
+        ctx.stroke();
+      }
+      // Small balcony rail
+      ctx.fillStyle = 'rgba(30,22,30,0.45)';
+      ctx.fillRect(x + 16, y + 114, w - 32, 6);
+      // Awning
+      ctx.fillStyle = '#8b3e3b';
+      ctx.fillRect(x + 8, y + 150, w - 16, 22);
+      ctx.fillStyle = '#a85346';
+      for (let sx = x + 12; sx < x + w - 18; sx += 24) {
+        ctx.fillRect(sx, y + 150, 12, 22);
+      }
+      // Ground floor shutter door
+      ctx.fillStyle = '#332933';
+      ctx.fillRect(x + 24, y + 172, w - 48, h - 172);
+      if (signText) {
+        ctx.fillStyle = '#2a1820';
+        ctx.fillRect(x + 28, y + 122, 86, 24);
+        ctx.fillStyle = '#ffd58a';
+        ctx.font = 'bold 12px "IBM Plex Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(signText, x + 71, y + 139);
+      }
     }
 
+    function drawThaiTeaCart(mode) {
+      const cx = 280;
+      const baseY = 485;
+      // Soft shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY + 12, 84, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cart body
+      ctx.fillStyle = '#a64d36';
+      ctx.fillRect(cx - 58, baseY - 56, 116, 56);
+      ctx.fillStyle = '#e69f56';
+      ctx.fillRect(cx - 52, baseY - 48, 104, 24);
+      ctx.fillStyle = '#47211c';
+      ctx.font = 'bold 14px "IBM Plex Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ชาไทย · น้ำปั่น', cx, baseY - 31);
+
+      // Wheels
+      ctx.fillStyle = '#1f191e';
+      ctx.beginPath();
+      ctx.arc(cx - 38, baseY + 4, 11, 0, Math.PI * 2);
+      ctx.arc(cx + 38, baseY + 4, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glass counter & jars
+      ctx.fillStyle = 'rgba(255, 245, 220, 0.28)';
+      ctx.fillRect(cx - 52, baseY - 82, 104, 26);
+      ctx.fillStyle = '#f28c38';
+      ctx.fillRect(cx - 36, baseY - 76, 16, 20);
+      ctx.fillStyle = '#f5d273';
+      ctx.fillRect(cx - 12, baseY - 73, 14, 17);
+
+      // Poles & Glowing Canopy Awning
+      ctx.fillStyle = '#3b2e33';
+      ctx.fillRect(cx - 60, baseY - 140, 5, 84);
+      ctx.fillRect(cx + 55, baseY - 140, 5, 84);
+
+      ctx.fillStyle = '#e08d3c';
+      ctx.beginPath();
+      ctx.moveTo(cx - 78, baseY - 130);
+      ctx.lineTo(cx + 78, baseY - 130);
+      ctx.lineTo(cx + 66, baseY - 154);
+      ctx.lineTo(cx - 66, baseY - 154);
+      ctx.closePath();
+      ctx.fill();
+
+      // Warm Hanging Bulb
+      const glowPower = 0.55 + mode.lampPower * 0.4;
+      drawGlow(cx, baseY - 118, 120, '#ffcb73', glowPower * 0.42);
+      ctx.fillStyle = '#fff5c8';
+      ctx.beginPath();
+      ctx.arc(cx, baseY - 118, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Steam particles
+      for (const p of steamParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.life * 0.4;
+        ctx.fillStyle = '#fff2df';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawSpiritHouseAndTree(mode) {
+      const tx = 760;
+      const baseY = 485;
+
+      // Banyan Tree Trunk
+      ctx.fillStyle = '#3e2d2b';
+      ctx.beginPath();
+      ctx.moveTo(tx - 65, baseY);
+      ctx.quadraticCurveTo(tx - 48, baseY - 110, tx - 30, baseY - 220);
+      ctx.lineTo(tx + 35, baseY - 220);
+      ctx.quadraticCurveTo(tx + 50, baseY - 110, tx + 78, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Foliage Clusters (warm golden-green)
+      const leaves = [
+        [tx - 95, baseY - 245, 80, '#2e4736'],
+        [tx + 85, baseY - 240, 82, '#2a4033'],
+        [tx - 20, baseY - 295, 105, '#35523d'],
+        [tx + 35, baseY - 265, 92, '#3d5e43'],
+        [tx - 65, baseY - 210, 62, '#273c30']
+      ];
+      for (const [lx, ly, lr, lc] of leaves) {
+        ctx.fillStyle = lc;
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Spirit House Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(tx, baseY + 12, 54, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pedestal
+      ctx.fillStyle = '#d4c3b0';
+      ctx.fillRect(tx - 16, baseY - 62, 32, 62);
+      ctx.fillStyle = '#bda892';
+      ctx.fillRect(tx - 30, baseY - 12, 60, 12);
+
+      // Spirit House Shrine Body
+      ctx.fillStyle = '#e8d7c3';
+      ctx.fillRect(tx - 28, baseY - 102, 56, 40);
+      // Little warm glowing altar inside
+      ctx.fillStyle = '#ffbe66';
+      ctx.fillRect(tx - 12, baseY - 92, 24, 24);
+      drawGlow(tx, baseY - 82, 72, '#ffb65c', 0.35 + mode.lampPower * 0.25);
+
+      // Traditional Thai Roof
+      ctx.fillStyle = '#9e322e';
+      ctx.beginPath();
+      ctx.moveTo(tx - 40, baseY - 100);
+      ctx.lineTo(tx, baseY - 138);
+      ctx.lineTo(tx + 40, baseY - 100);
+      ctx.closePath();
+      ctx.fill();
+      // Gold finial
+      ctx.strokeStyle = '#ffd670';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tx, baseY - 138);
+      ctx.lineTo(tx, baseY - 150);
+      ctx.stroke();
+
+      // Marigold garland dots
+      ctx.fillStyle = '#f5b027';
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.arc(tx + i * 9, baseY - 62 + Math.abs(i) * 2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Red soda bottle (น้ำแดง)
+      ctx.fillStyle = '#e03131';
+      ctx.fillRect(tx + 14, baseY - 76, 6, 12);
+
+      // Incense ember & drifting smoke
+      ctx.fillStyle = '#ff6b4a';
+      ctx.beginPath();
+      ctx.arc(tx, baseY - 69, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const p of smokeParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.life * 0.42;
+        ctx.fillStyle = '#f2ede6';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawOrangeCat() {
+      if (cat.alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = cat.alpha;
+      const bob = cat.state === 'walking' ? Math.abs(Math.sin(gameTime * 8)) * 2.5 : 0;
+      ctx.translate(cat.x, cat.y - bob);
+      ctx.scale(cat.facing, 1);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4 + bob, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tail
+      ctx.strokeStyle = '#f09441';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10, -6);
+      ctx.quadraticCurveTo(-20, -18 + Math.sin(gameTime * 5) * 4, -14, -24);
+      ctx.stroke();
+
+      // Body
+      ctx.fillStyle = '#f5a14d';
+      ctx.beginPath();
+      ctx.ellipse(0, -6, 12, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head
+      ctx.beginPath();
+      ctx.arc(10, -14, 8, 0, Math.PI * 2);
+      ctx.fill();
+      // Ears
+      ctx.beginPath();
+      ctx.moveTo(5, -20); ctx.lineTo(7, -27); ctx.lineTo(11, -21);
+      ctx.moveTo(11, -21); ctx.lineTo(15, -27); ctx.lineTo(16, -19);
+      ctx.fill();
+      // Eyes
+      ctx.fillStyle = '#2d1e14';
+      ctx.beginPath();
+      ctx.arc(13, -15, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawUtilityPoleAndGhost(mode) {
+      const px = 1225;
+      const baseY = 490;
+      // Pole
+      ctx.fillStyle = '#524952';
+      ctx.fillRect(px - 8, 130, 16, baseY - 130);
+      ctx.fillRect(px - 34, 175, 68, 8);
+
+      // Streetlamp arm & glow
+      ctx.strokeStyle = '#403842';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(px + 6, 220);
+      ctx.lineTo(px + 54, 205);
+      ctx.stroke();
+      drawGlow(px + 54, 212, 130, '#ffd485', mode.lampPower * 0.45);
+      ctx.fillStyle = '#fff6cc';
+      ctx.beginPath();
+      ctx.arc(px + 54, 210, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Translucent Friendly Ghost Silhouette
+      if (ghost.alpha > 0.02) {
+        const gy = ghost.y + Math.sin(gameTime * 2.2) * 7;
+        ctx.save();
+        ctx.globalAlpha = ghost.alpha;
+        drawGlow(ghost.x, gy - 20, 48, '#d9f0ff', 0.45);
+        ctx.fillStyle = '#e8f5ff';
+        ctx.beginPath();
+        ctx.arc(ghost.x, gy - 28, 16, Math.PI, 0);
+        ctx.lineTo(ghost.x + 16, gy + 4);
+        ctx.quadraticCurveTo(ghost.x + 8, gy - 2, ghost.x, gy + 5);
+        ctx.quadraticCurveTo(ghost.x - 8, gy - 2, ghost.x - 16, gy + 4);
+        ctx.closePath();
+        ctx.fill();
+        // Cute shy eyes
+        ctx.fillStyle = '#334e68';
+        ctx.beginPath();
+        ctx.arc(ghost.x - 5, gy - 27, 2.1, 0, Math.PI * 2);
+        ctx.arc(ghost.x + 5, gy - 27, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawBusStop(mode) {
+      const bx = 1655;
+      const baseY = 488;
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(bx, baseY + 12, 92, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Shelter back & roof
+      ctx.fillStyle = 'rgba(130, 175, 200, 0.22)';
+      ctx.fillRect(bx - 70, baseY - 118, 140, 108);
+      ctx.fillStyle = '#384654';
+      ctx.fillRect(bx - 76, baseY - 126, 152, 12);
+      ctx.fillRect(bx - 70, baseY - 118, 6, 118);
+      ctx.fillRect(bx + 64, baseY - 118, 6, 118);
+
+      // Glowing route board
+      ctx.fillStyle = '#ffdf9c';
+      ctx.fillRect(bx - 52, baseY - 102, 46, 32);
+      drawGlow(bx - 29, baseY - 86, 55, '#ffd782', 0.35);
+
+      // Wooden Bench
+      ctx.fillStyle = '#8c5d3b';
+      ctx.fillRect(bx - 50, baseY - 30, 100, 10);
+      ctx.fillStyle = '#523421';
+      ctx.fillRect(bx - 42, baseY - 20, 6, 20);
+      ctx.fillRect(bx + 36, baseY - 20, 6, 20);
+
+      // Bus Stop Sign Pole
+      ctx.fillStyle = '#738290';
+      ctx.fillRect(bx + 88, baseY - 135, 6, 135);
+      ctx.fillStyle = '#2d7694';
+      ctx.beginPath();
+      ctx.arc(bx + 91, baseY - 138, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5e0';
+      ctx.font = 'bold 12px "IBM Plex Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ป้าย', bx + 91, baseY - 134);
+
+      drawGlow(bx, baseY - 112, 145, '#ffe0a3', mode.lampPower * 0.45);
+    }
+
+    function drawLandmarkMarkers() {
+      for (const lm of LANDMARKS) {
+        const done = exploredMap.has(lm.id);
+        const isNear = activeLandmark && activeLandmark.id === lm.id;
+        const floatY = Math.sin(gameTime * 3 + lm.x * 0.01) * 4;
+        const my = lm.y - 165 + floatY;
+
+        ctx.save();
+        if (isNear) {
+          drawGlow(lm.x, my, 28, '#ffd985', 0.65);
+        }
+        ctx.fillStyle = done ? 'rgba(130, 225, 175, 0.9)' : 'rgba(255, 210, 125, 0.9)';
+        ctx.beginPath();
+        ctx.arc(lm.x, my, isNear ? 12 : 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1f1620';
+        ctx.font = 'bold 11px "IBM Plex Sans Thai", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(done ? '✓' : '✦', lm.x, my + 0.5);
+        ctx.restore();
+      }
+    }
+
+    function drawPlayer() {
+      const bob = player.moving ? Math.abs(Math.sin(player.walkCycle)) * 4.5 : Math.sin(gameTime * 2.5) * 1.2;
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      // Ground Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 20, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(0, -bob);
+      ctx.scale(player.facing, 1);
+
+      // Legs (simple walk animation)
+      const swing = player.moving ? Math.sin(player.walkCycle) * 5 : 0;
+      ctx.strokeStyle = '#332e42';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-5, -8); ctx.lineTo(-5 - swing, 4);
+      ctx.moveTo(5, -8); ctx.lineTo(5 + swing, 4);
+      ctx.stroke();
+
+      // Cozy cream hoodie / tote bag
+      ctx.fillStyle = '#e8dfd1';
+      ctx.beginPath();
+      ctx.roundRect(-13, -34, 26, 28, 9);
+      ctx.fill();
+      // Warm scarf/accent
+      ctx.fillStyle = '#d97a54';
+      ctx.fillRect(-10, -34, 20, 6);
+      // Tote bag strap
+      ctx.strokeStyle = '#8b6346';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-6, -32); ctx.lineTo(9, -15);
+      ctx.stroke();
+
+      // Cute Chibi Head
+      ctx.fillStyle = '#f9dcc4';
+      ctx.beginPath();
+      ctx.arc(0, -48, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair
+      ctx.fillStyle = '#2d232e';
+      ctx.beginPath();
+      ctx.arc(0, -52, 16, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = '#2b1e19';
+      ctx.beginPath();
+      ctx.arc(5, -47, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Soft blush
+      ctx.fillStyle = 'rgba(240, 128, 128, 0.38)';
+      ctx.beginPath();
+      ctx.arc(9, -43, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawAtmosphereOverlays(mode) {
+      // Diagonal Golden Hour Sun Shafts
+      if (mode.shaftAlpha > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 195, 115, ${mode.shaftAlpha})`;
+        for (let i = 0; i < 4; i++) {
+          const sx = 120 + i * 470;
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx + 160, 0);
+          ctx.lineTo(sx + 420, WORLD_HEIGHT);
+          ctx.lineTo(sx + 210, WORLD_HEIGHT);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Floating Dust Motes / Fireflies
+      for (const m of dustMotes) {
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(gameTime * 1.8 + m.phase));
+        ctx.save();
+        ctx.globalAlpha = twinkle * (mode.id === 'night' ? 0.85 : 0.6);
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Sparkles
+      for (const p of sparkleParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Ambient color grading wash (screen space)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.save();
+      ctx.fillStyle = mode.ambientColor;
+      ctx.globalAlpha = mode.ambientAlpha;
+      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.restore();
+
+      // Subtle Cozy Vignette
+      const vig = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, viewW * 0.28, viewW * 0.5, viewH * 0.5, viewW * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(12, 8, 16, 0.52)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    function render() {
+      const mode = TIME_MODES[timeModeIndex];
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawSky(mode);
+      drawDistantSkyline(mode);
+
+      // Apply world camera scale & scroll
+      const scale = viewH / WORLD_HEIGHT;
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.translate(-cameraX, 0);
+
+      drawAlleyBackground(mode);
+      drawThaiTeaCart(mode);
+      drawSpiritHouseAndTree(mode);
+      drawOrangeCat();
+      drawUtilityPoleAndGhost(mode);
+      drawBusStop(mode);
+      drawPlayer();
+      drawLandmarkMarkers();
+
+      // Sun shafts & world particles before screen vignette
+      if (mode.shaftAlpha > 0) {
+        ctx.fillStyle = `rgba(255, 195, 115, ${mode.shaftAlpha})`;
+        for (let i = 0; i < 4; i++) {
+          const sx = 120 + i * 470;
+          ctx.beginPath();
+          ctx.moveTo(sx, 0); ctx.lineTo(sx + 160, 0);
+          ctx.lineTo(sx + 420, WORLD_HEIGHT); ctx.lineTo(sx + 210, WORLD_HEIGHT);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      for (const m of dustMotes) {
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(gameTime * 1.8 + m.phase));
+        ctx.save();
+        ctx.globalAlpha = twinkle * (mode.id === 'night' ? 0.85 : 0.6);
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      for (const p of sparkleParticles) {
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Screen-space color grading & vignette
+      ctx.save();
+      ctx.fillStyle = mode.ambientColor;
+      ctx.globalAlpha = mode.ambientAlpha;
+      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.restore();
+
+      const vig = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, viewW * 0.28, viewW * 0.5, viewH * 0.5, viewW * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(12, 8, 16, 0.52)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    // Main Loop
+    let lastTime = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-
-      if (document.getElementById('screen-create').classList.contains('active')) {
-        renderPreview();
-      } else if (document.getElementById('screen-game').classList.contains('active')) {
-        // Move player
-        let dx = 0, dy = 0;
-        if (!modalOpen) {
-          if (keys['w'] || keys['arrowup']) dy -= 1;
-          if (keys['s'] || keys['arrowdown']) dy += 1;
-          if (keys['a'] || keys['arrowleft']) dx -= 1;
-          if (keys['d'] || keys['arrowright']) dx += 1;
-          if (dx || dy) { player.tx = null; player.ty = null; }
-          else if (player.tx !== null && player.ty !== null) {
-            const vx = player.tx - player.x, vy = player.ty - player.y;
-            const dist = Math.hypot(vx, vy);
-            if (dist > 6) { dx = vx / dist; dy = vy / dist; }
-            else { player.tx = null; player.ty = null; }
-          }
-        }
-        player.walking = (dx !== 0 || dy !== 0);
-        if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
-        player.x = Math.max(30, Math.min(canvas.width - 30, player.x + dx * player.speed * dt));
-        player.y = Math.max(150, Math.min(canvas.height - 40, player.y + dy * player.speed * dt));
-
-        // Draw zone
-        const z = zones[state.zone];
-        document.getElementById('hintText').textContent = z.hint;
-        ctx.fillStyle = z.bg;
-        ctx.fillRect(0, 0, canvas.width, 130);
-        ctx.fillStyle = z.floor;
-        ctx.fillRect(0, 130, canvas.width, canvas.height - 130);
-
-        // Floor tiles
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        for (let gx = 0; gx < canvas.width; gx += 48) {
-          ctx.beginPath(); ctx.moveTo(gx, 130); ctx.lineTo(gx, canvas.height); ctx.stroke();
-        }
-        for (let gy = 130; gy < canvas.height; gy += 48) {
-          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
-        }
-
-        // Spots
-        const spots = z.spots();
-        spots.forEach(sp => {
-          const pulse = 0.6 + 0.4 * Math.sin(now / 300);
-          ctx.fillStyle = `rgba(244,162,97,${0.18 * pulse})`;
-          ctx.beginPath(); ctx.arc(sp.x, sp.y + 8, sp.r * 0.72, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '32px serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(sp.icon, sp.x, sp.y + 10);
-          ctx.font = '12px IBM Plex Sans Thai';
-          ctx.fillStyle = '#f7efe5';
-          ctx.fillText(sp.label, sp.x, sp.y + 30);
-
-          if (!modalOpen && Math.hypot(player.x - sp.x, player.y - sp.y) < sp.r) {
-            sp.act();
-          }
-        });
-
-        // Player
-        drawCharacter(ctx, player.x, player.y, state.profile, now / 1000, player.facing, player.walking, state.zone === 'evening' && state.hasUmbrella);
-
-        // Rain overlay in evening
-        if (state.zone === 'evening') {
-          ctx.strokeStyle = 'rgba(190,220,255,0.28)';
-          ctx.lineWidth = 1.5;
-          for (let i = 0; i < 40; i++) {
-            const rx = ((i * 73 + now * 0.12) % canvas.width);
-            const ry = ((i * 91 + now * 0.45) % canvas.height);
-            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 14); ctx.stroke();
-          }
-        }
-      }
+      update(dt);
+      render();
       requestAnimationFrame(loop);
     }
-
-    document.getElementById('btnStart').onclick = () => {
-      state.zone = 'condo'; state.time = '07:15'; state.hasUmbrella = false;
-      state.dogAction = null; state.karma = 0; state.doneEvents = {}; state.logs = [];
-      player.x = 120; player.y = 260;
-      updateHud();
-      showScreen('screen-game');
-      showToast('แตะพื้น หรือใช้ WASD / ลูกศรเพื่อเดิน');
-    };
-    document.getElementById('btnCopy').onclick = () => {
-      navigator.clipboard.writeText(document.getElementById('jsonOutput').textContent);
-      document.getElementById('btnCopy').textContent = '✅ คัดลอกแล้ว!';
-      setTimeout(() => document.getElementById('btnCopy').textContent = '📋 คัดลอก JSON', 1500);
-    };
-    document.getElementById('btnRestart').onclick = () => showScreen('screen-create');
-
     requestAnimationFrame(loop);
   </script>
 </body>
